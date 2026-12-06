@@ -49,3 +49,46 @@ Content-Type: application/json
   "prezime": "Student358",
   "stanjeRacuna": -500.00
 }
+
+### Prikaz svih ispita
+GET http://localhost:8080/api/ispiti
+
+### Prikaz ispita po ID-u
+GET http://localhost:8080/api/ispiti/1
+
+### Filtriranje ispita po roku
+GET http://localhost:8080/api/ispiti?rokId=1
+
+### Prva stranica ispita
+GET http://localhost:8080/api/ispiti?page=0&size=3
+
+### Druga stranica ispita
+GET http://localhost:8080/api/ispiti?page=1&size=3
+
+### Filtriranje po roku uz stranicenje
+GET http://localhost:8080/api/ispiti?rokId=1&page=0&size=3
+
+### Dodavanje novog ispita
+POST http://localhost:8080/api/ispiti
+Content-Type: application/json
+
+{
+  "naziv": "Test ispit - 358",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-01-25T10:00:00",
+  "ispitniRokId": 1
+}
+
+### Izmena ispita
+PUT http://localhost:8080/api/ispiti/11
+Content-Type: application/json
+
+{
+  "naziv": "Izmenjen ispit - 358",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-01-26T12:00:00",
+  "ispitniRokId": 1
+}
+
+### Brisanje ispita
+DELETE http://localhost:8080/api/ispiti/11
