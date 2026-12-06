@@ -1,0 +1,54 @@
+TESTIRANJE KONKURENTNOSTI SA OPTIMISTICKIM ZAKLJUCAVANJEM
+
+Datum testiranja: 06.12.2026.
+Indeks: 358
+ID ispita: 1
+
+POCETNI USLOVI
+
+Broj konkurentnih zahteva: 50
+Kapacitet ispita: 28
+Pocetni broj prijava: 0
+Pocetno stanje racuna svakog testnog studenta: 10000.00 RSD
+Naknada za prijavu ispita: 1300.00 RSD
+Pocetna verzija studenata: 0
+Pocetna verzija ispita: 0
+
+REZULTATI HTTP KLIJENTA
+
+Ukupno zahteva: 50
+Uspesne prijave (201): 1
+Konflikti (409): 49
+Ostale greske: 0
+Trajanje testa: 583 ms
+
+REZULTATI SQL UPITA
+
+Broj prijava u bazi: 1
+Ukupan iznos evidentiranih naknada: 1300.00 RSD
+Broj studenata sa stanjem racuna 8700.00 RSD: 1
+Broj studenata sa stanjem racuna 10000.00 RSD: 49
+Ukupan iznos naplacen sa racuna: 1300.00 RSD
+Broj negativnih racuna: 0
+Prekoracenje kapaciteta: 0
+Konacna verzija ispita: 1
+Broj studenata sa verzijom 1: 1
+Broj studenata sa verzijom 0: 49
+ID uspesno prijavljenog studenta: 20
+Broj preostalih slobodnih mesta: 27
+
+ZAKLJUCAK
+
+Primenom optimistickog zakljucavanja pomocu kolone version spreceno je izvrsavanje transakcija koje koriste zastarelu verziju podataka.
+
+Od ukupno 50 zahteva, jedan zahtev je uspesno izvrsen, dok je preostalih 49 zahteva odbijeno zbog promene verzije ispita.
+
+Kapacitet ispita nije prekoracen. Naplata naknade evidentirana je samo kod uspesno prijavljenog studenta. Kod svih odbijenih zahteva izvrsen je rollback transakcije.
+
+Automatsko ponavljanje neuspesnih transakcija nije implementirano, zbog cega je 27 mesta ostalo slobodno.
+
+Pri velikom broju konkurentnih zahteva nad istim resursom optimisticko zakljucavanje moze dovesti do velikog broja konflikata.
+
+U ovom testu pesimisticko zakljucavanje ostvarilo je bolje rezultate u pogledu broja uspesnih prijava i vremena izvrsavanja.
+
+Rezultati predstavljaju pojedinacna izvrsavanja testova i ne mogu se generalizovati na sve uslove rada. Test ne obuhvata konkurentne prijave istog studenta.
