@@ -1,0 +1,3 @@
+java je programski jezik.
+Učimo java programiranje.
+java je popularna.
