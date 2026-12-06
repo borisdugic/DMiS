@@ -92,3 +92,59 @@ Content-Type: application/json
 
 ### Brisanje ispita
 DELETE http://localhost:8080/api/ispiti/11
+
+### Ucitavanje studenta pre prijave
+GET http://localhost:8080/api/studenti/1
+
+### Prijava ispita
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 1
+}
+
+### Prijava ispita sa nedovoljno sredstava
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 5,
+  "ispitId": 1
+}
+
+### Prijava izvan dozvoljenog perioda
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 8
+}
+### Prijava drugog studenta
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 2,
+  "ispitId": 1
+}
+
+### Prijava treceg studenta
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 3,
+  "ispitId": 1
+}
+
+### Lista prijavljenih pre rasporedjivanja
+GET http://localhost:8080/api/prijave/ispit/1
+
+### Rasporedjivanje studenata po salama
+POST http://localhost:8080/api/prijave/raspored/1
+
+### Lista prijavljenih nakon rasporedjivanja
+GET http://localhost:8080/api/prijave/ispit/1
