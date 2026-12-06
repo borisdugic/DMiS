@@ -1,0 +1,51 @@
+### Prikaz svih studenata
+GET http://localhost:8080/api/studenti
+Accept: application/json
+
+### Prikaz studenta po ID-u
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
+
+### Dodavanje novog studenta
+POST http://localhost:8080/api/studenti
+Content-Type: application/json
+
+{
+  "brojIndeksa": "35899/2026",
+  "ime": "Test",
+  "prezime": "Student358",
+  "stanjeRacuna": 5000.00
+}
+
+### Izmena studenta
+PUT http://localhost:8080/api/studenti/57
+Content-Type: application/json
+
+{
+  "brojIndeksa": "35899/2026",
+  "ime": "TestIzmena",
+  "prezime": "Student358",
+  "stanjeRacuna": 7000.00
+}
+
+### Brisanje studenta
+DELETE http://localhost:8080/api/studenti/57
+
+### Prva stranica sa 5 studenata
+GET http://localhost:8080/api/studenti?page=0&size=5
+Accept: application/json
+
+### Druga stranica sa 5 studenata
+GET http://localhost:8080/api/studenti?page=1&size=5
+Accept: application/json
+
+### Dodavanje studenta sa negativnim stanjem racuna
+POST http://localhost:8080/api/studenti
+Content-Type: application/json
+
+{
+  "brojIndeksa": "35898/2026",
+  "ime": "Test",
+  "prezime": "Student358",
+  "stanjeRacuna": -500.00
+}
