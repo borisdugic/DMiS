@@ -51,7 +51,10 @@ public class PrijavaIspitaService {
             try {
 
                 // 1. Provera da li student postoji.
-                Student student = studentDAO.pronadjiPoId(konekcija, studentId);
+                //Student student = studentDAO.pronadjiPoId(konekcija, studentId);
+
+                // Prijavljuje studenta na ispit uz pesimisticko zakljucavanje.
+                Student student = studentDAO.pronadjiPoIdSaZakljucavanjem(konekcija, studentId);
 
                 if (student == null) {
                     throw new NotFoundException(
@@ -59,7 +62,10 @@ public class PrijavaIspitaService {
                 }
 
                 // 2. Provera da li ispit postoji.
-                Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+                //Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+
+                // Prijavljuje studenta na ispit uz pesimisticko zakljucavanje.
+                Ispit ispit = ispitDAO.pronadjiPoIdSaZakljucavanjem(konekcija, ispitId);
 
                 if (ispit == null) {
                     throw new NotFoundException(
@@ -165,14 +171,19 @@ public class PrijavaIspitaService {
             try {
 
                 // 1. Provera da li student postoji.
-                Student student = studentDAO.pronadjiPoId(konekcija, studentId);
+               // Student student = studentDAO.pronadjiPoId(konekcija, studentId);
+                // 1. Provera postojanja i zakljucavanje studenta.
+                Student student = studentDAO.pronadjiPoIdSaZakljucavanjem(konekcija, studentId);
 
                 if (student == null) {
                     throw new NotFoundException("Student nije pronadjen.");
                 }
 
                 // 2. Provera da li ispit postoji.
-                Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+                //Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+
+                // 2. Provera postojanja i zakljucavanje ispita.
+                Ispit ispit = ispitDAO.pronadjiPoIdSaZakljucavanjem(konekcija, ispitId);
 
                 if (ispit == null) {
                     throw new NotFoundException("Ispit nije pronadjen.");
@@ -233,7 +244,10 @@ public class PrijavaIspitaService {
             try {
 
                 // 1. Provera da li ispit postoji.
-                Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+                //Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+
+                // 1. Provera postojanja i zakljucavanje ispita.
+                Ispit ispit = ispitDAO.pronadjiPoIdSaZakljucavanjem(konekcija, ispitId);
 
                 if (ispit == null) {
                     throw new NotFoundException("Ispit nije pronadjen.");

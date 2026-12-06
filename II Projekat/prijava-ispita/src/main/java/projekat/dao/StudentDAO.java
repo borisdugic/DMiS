@@ -146,4 +146,38 @@ public class StudentDAO {
             return ps.executeUpdate() > 0;
         }
     }
+    // Pronalazi studenta i zakljucava njegov red u bazi.
+    // PESIMISTICKO ZAKLJUCIVANJE
+
+    public Student pronadjiPoIdSaZakljucavanjem(
+            Connection konekcija, Long id)
+            throws SQLException {
+
+        String sql = """
+            SELECT * FROM student
+            WHERE id = ?
+            FOR UPDATE
+            """;
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setLong(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return new Student(
+                            rs.getLong("id"),
+                            rs.getString("broj_indeksa"),
+                            rs.getString("ime"),
+                            rs.getString("prezime"),
+                            rs.getBigDecimal("stanje_racuna"),
+                            rs.getLong("version")
+                    );
+                }
+            }
+        }
+
+        return null;
+    }
 }

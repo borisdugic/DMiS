@@ -172,4 +172,37 @@ public class IspitDAO {
 
         return ispiti;
     }
+    // Pronalazi ispit i zakljucava njegov red u bazi.
+    // PESIMISTICKO ZAKLJUCIVANJE
+    public Ispit pronadjiPoIdSaZakljucavanjem(
+            Connection konekcija, Long id)
+            throws SQLException {
+
+        String sql = """
+            SELECT * FROM ispit
+            WHERE id = ?
+            FOR UPDATE
+            """;
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setLong(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return new Ispit(
+                            rs.getLong("id"),
+                            rs.getString("naziv"),
+                            rs.getString("nastavnik"),
+                            rs.getObject("datum_vreme", LocalDateTime.class),
+                            rs.getLong("ispitni_rok_id"),
+                            rs.getLong("version")
+                    );
+                }
+            }
+        }
+
+        return null;
+    }
 }
