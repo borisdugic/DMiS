@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.glassfish.jersey.jdkhttp.JdkHttpServerFactory;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.jackson.JacksonFeature;
+import projekat.rest.StudentREST;
 
 import java.net.URI;
 
@@ -15,6 +16,7 @@ public class Main {
         ResourceConfig konfiguracija = new ResourceConfig();
 
         konfiguracija.register(JacksonFeature.class);
+        konfiguracija.register(StudentREST.class);
 
         URI adresa = URI.create("http://localhost:8080/api/");
 
