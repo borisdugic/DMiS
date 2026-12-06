@@ -148,3 +148,68 @@ POST http://localhost:8080/api/prijave/raspored/1
 
 ### Lista prijavljenih nakon rasporedjivanja
 GET http://localhost:8080/api/prijave/ispit/1
+
+### Provera stanja racuna nakon prijave
+GET http://localhost:8080/api/studenti/1
+
+### Ponovljena prijava istog ispita - 409
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 1
+}
+
+### Prijava nepostojeceg studenta - 404
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 999,
+  "ispitId": 1
+}
+
+### Prijava nepostojeceg ispita - 404
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 999
+}
+
+### Prijava sa neispravnim ID-em - 400
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": -1,
+  "ispitId": 1
+}
+
+### Odjava ispita
+DELETE http://localhost:8080/api/prijave/1/1
+
+### Provera stanja racuna nakon odjave
+GET http://localhost:8080/api/studenti/1
+
+### Ponovljena odjava ispita - 404
+DELETE http://localhost:8080/api/prijave/1/1
+
+### Lista prijavljenih nakon odjave
+GET http://localhost:8080/api/prijave/ispit/1
+
+### Neispravni parametri stranicenja - 400
+GET http://localhost:8080/api/ispiti?page=-1&size=0
+
+### Dodavanje ispita sa nepostojecim rokom - 400
+POST http://localhost:8080/api/ispiti
+Content-Type: application/json
+
+{
+  "naziv": "Test ispit - 358",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-01-25T10:00:00",
+  "ispitniRokId": 999
+}
