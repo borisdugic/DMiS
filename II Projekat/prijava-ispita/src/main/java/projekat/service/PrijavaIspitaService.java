@@ -21,8 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
+import projekat.model.PrijavljeniStudent;
 
 public class PrijavaIspitaService {
 
@@ -284,6 +283,45 @@ public class PrijavaIspitaService {
                 }
 
                 konekcija.commit();
+
+            } catch (SQLException | RuntimeException e) {
+
+                konekcija.rollback();
+                throw e;
+            }
+        }
+    }
+    // Vraca listu prijavljenih studenata za nastavnika.
+    public List<PrijavljeniStudent> pronadjiPrijavljeneStudente(Long ispitId) throws SQLException {
+
+        if (ispitId == null || ispitId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID ispita nije ispravan.");
+        }
+
+        try (Connection konekcija = Konekcija.otvoriKonekciju()) {
+
+            konekcija.setAutoCommit(false);
+
+            try {
+
+                // 1. Provera da li ispit postoji.
+                Ispit ispit = ispitDAO.pronadjiPoId(
+                        konekcija, ispitId);
+
+                if (ispit == null) {
+                    throw new NotFoundException(
+                            "Ispit nije pronadjen.");
+                }
+
+                // 2. Ucitavanje liste prijavljenih studenata.
+                List<PrijavljeniStudent> studenti =
+                        prijavaIspitaDAO.pronadjiPrijavljeneStudente(
+                                konekcija, ispitId);
+
+                konekcija.commit();
+
+                return studenti;
 
             } catch (SQLException | RuntimeException e) {
 

@@ -11,6 +11,7 @@ import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import projekat.model.PrijavljeniStudent;
 
 public class PrijavaIspitaDAO {
 
@@ -194,4 +195,45 @@ public class PrijavaIspitaDAO {
             return ps.executeUpdate() > 0;
         }
     }
+    // Vraca listu prijavljenih studenata za odredjeni ispit.
+    public List<PrijavljeniStudent> pronadjiPrijavljeneStudente(
+            Connection konekcija, Long ispitId)
+            throws SQLException {
+
+        String sql = """
+            SELECT s.broj_indeksa,
+                   s.ime,
+                   s.prezime,
+                   p.datum_prijave,
+                   sa.naziv AS naziv_sale
+            FROM prijava_ispita p
+            JOIN student s ON p.student_id = s.id
+            LEFT JOIN sala sa ON p.sala_id = sa.id
+            WHERE p.ispit_id = ?
+            ORDER BY s.prezime, s.ime, s.broj_indeksa
+            """;
+
+        List<PrijavljeniStudent> studenti = new ArrayList<>();
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setLong(1, ispitId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    studenti.add(new PrijavljeniStudent(
+                            rs.getString("broj_indeksa"),
+                            rs.getString("ime"),
+                            rs.getString("prezime"),
+                            rs.getObject("datum_prijave", LocalDateTime.class),
+                            rs.getString("naziv_sale")
+                    ));
+                }
+            }
+        }
+
+        return studenti;
+    }
+
 }
