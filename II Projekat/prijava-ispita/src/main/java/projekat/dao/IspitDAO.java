@@ -205,4 +205,24 @@ public class IspitDAO {
 
         return null;
     }
+    // Povecava verziju ispita samo ako prethodna verzija nije promenjena.
+    // OPTIMISTICKO ZAKLJUCAVANJE
+    public boolean azurirajVerziju(
+            Connection konekcija, Long ispitId, Long version)
+            throws SQLException {
+
+        String sql = """
+            UPDATE ispit
+            SET version = version + 1
+            WHERE id = ? AND version = ?
+            """;
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setLong(1, ispitId);
+            ps.setLong(2, version);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
 }

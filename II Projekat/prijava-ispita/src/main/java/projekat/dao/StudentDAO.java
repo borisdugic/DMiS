@@ -180,4 +180,28 @@ public class StudentDAO {
 
         return null;
     }
+
+    // Azurira stanje racuna samo ako verzija studenta nije promenjena.
+    // OPTIMISTICKO ZAKLJUCAVANJE
+    public boolean azurirajStanjeRacunaSaVerzijom(
+            Connection konekcija, Long studentId,
+            BigDecimal novoStanje, Long version)
+            throws SQLException {
+
+        String sql = """
+            UPDATE student
+            SET stanje_racuna = ?,
+                version = version + 1
+            WHERE id = ? AND version = ?
+            """;
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setBigDecimal(1, novoStanje);
+            ps.setLong(2, studentId);
+            ps.setLong(3, version);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
 }
