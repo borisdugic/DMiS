@@ -13,8 +13,7 @@ import java.util.List;
 public class IspitniRokDAO {
 
     // Pronalazi ispitni rok na osnovu njegovog ID-a.
-    public IspitniRok pronadjiPoId(Connection konekcija, Long id)
-            throws SQLException {
+    public IspitniRok pronadjiPoId(Connection konekcija, Long id) throws SQLException {
 
         String sql = "SELECT * FROM ispitni_rok WHERE id = ?";
 
@@ -41,8 +40,7 @@ public class IspitniRokDAO {
     }
 
     // Vraca listu svih ispitnih rokova.
-    public List<IspitniRok> pronadjiSve(Connection konekcija)
-            throws SQLException {
+    public List<IspitniRok> pronadjiSve(Connection konekcija) throws SQLException {
 
         String sql = "SELECT * FROM ispitni_rok ORDER BY id";
 
