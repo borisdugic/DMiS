@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.math.BigDecimal;
 
 public class StudentDAO {
 
@@ -125,6 +126,24 @@ public class StudentDAO {
             upit.setLong(1, id);
 
             return upit.executeUpdate() > 0;
+        }
+    }
+    // Azurira stanje racuna studenta.
+    public boolean azurirajStanjeRacuna(Connection konekcija, Long studentId, BigDecimal novoStanje) throws SQLException {
+
+        String sql = """
+            UPDATE student
+            SET stanje_racuna = ?,
+                version = version + 1
+            WHERE id = ?
+            """;
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setBigDecimal(1, novoStanje);
+            ps.setLong(2, studentId);
+
+            return ps.executeUpdate() > 0;
         }
     }
 }

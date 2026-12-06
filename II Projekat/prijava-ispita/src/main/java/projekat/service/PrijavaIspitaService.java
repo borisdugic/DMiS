@@ -1,0 +1,147 @@
+package projekat.service;
+
+import projekat.baza.Konekcija;
+import projekat.dao.StudentDAO;
+import projekat.dao.IspitDAO;
+import projekat.dao.IspitniRokDAO;
+import projekat.dao.SalaDAO;
+import projekat.dao.PrijavaIspitaDAO;
+import projekat.model.Student;
+import projekat.model.Ispit;
+import projekat.model.IspitniRok;
+import projekat.model.Sala;
+import projekat.model.PrijavaIspita;
+
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.ClientErrorException;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.math.BigDecimal;
+
+public class PrijavaIspitaService {
+
+    private final StudentDAO studentDAO = new StudentDAO();
+    private final IspitDAO ispitDAO = new IspitDAO();
+    private final IspitniRokDAO ispitniRokDAO = new IspitniRokDAO();
+    private final SalaDAO salaDAO = new SalaDAO();
+    private final PrijavaIspitaDAO prijavaIspitaDAO = new PrijavaIspitaDAO();
+
+    // Prijavljuje studenta na ispit bez zastite od konkurentnosti.
+    public PrijavaIspita prijaviIspit(Long studentId, Long ispitId) throws SQLException {
+
+        if (studentId == null || studentId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID studenta nije ispravan.");
+        }
+
+        if (ispitId == null || ispitId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID ispita nije ispravan.");
+        }
+
+        try (Connection konekcija = Konekcija.otvoriKonekciju()) {
+
+            konekcija.setAutoCommit(false);
+
+            try {
+
+                // 1. Provera da li student postoji.
+                Student student = studentDAO.pronadjiPoId(konekcija, studentId);
+
+                if (student == null) {
+                    throw new NotFoundException(
+                            "Student nije pronadjen.");
+                }
+
+                // 2. Provera da li ispit postoji.
+                Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+
+                if (ispit == null) {
+                    throw new NotFoundException(
+                            "Ispit nije pronadjen.");
+                }
+
+                // 3. Provera da li je trenutno dozvoljena prijava ispita.
+                IspitniRok rok = ispitniRokDAO.pronadjiPoId(konekcija, ispit.getIspitniRokId());
+
+                LocalDate danas = LocalDate.now();
+
+                if (danas.isBefore(rok.getPocetakPrijave()) || danas.isAfter(rok.getKrajPrijave())) {
+
+                    throw new ClientErrorException(
+                            "Prijavljivanje ispita trenutno nije dozvoljeno.", 409);
+                }
+
+                // 4. Provera da li je student vec prijavio isti ispit.
+                if (prijavaIspitaDAO.pronadjiPrijavu(konekcija, studentId, ispitId) != null) {
+
+                    throw new ClientErrorException(
+                            "Student je vec prijavio ovaj ispit.", 409);
+                }
+
+                // 5. Provera maksimalnog broja prijavljenih ispita u roku.
+                int brojPrijava =
+                        prijavaIspitaDAO.prebrojPrijavePoStudentuIRoku(konekcija, studentId, rok.getId());
+
+                if (brojPrijava >= PoslovnaPravila.MAKSIMALAN_BROJ_PRIJAVA) {
+
+                    throw new ClientErrorException("Dostignut je maksimalan broj prijavljenih ispita.", 409);
+                }
+
+                // 6. Provera da li student ima dovoljno sredstava na racunu.
+                if (student.getStanjeRacuna().compareTo(PoslovnaPravila.NAKNADA) < 0) {
+
+                    throw new ClientErrorException("Student nema dovoljno sredstava na racunu.", 409);
+                }
+
+                // 7. Provera da li ima slobodnih mesta na ispitu.
+                List<Sala> sale = salaDAO.pronadjiPoIspitu(konekcija, ispitId);
+
+                int kapacitet = 0;
+
+                for (Sala sala : sale) {
+                    kapacitet += sala.getKapacitet();
+                }
+
+                int brojPrijavljenih = prijavaIspitaDAO.prebrojPrijavePoIspitu(konekcija, ispitId);
+
+                if (brojPrijavljenih >= kapacitet) {
+
+                    throw new ClientErrorException("Kapacitet ispita je popunjen.", 409);
+                }
+
+                PrijavaIspita prijava = new PrijavaIspita();
+
+                prijava.setStudentId(studentId);
+                prijava.setIspitId(ispitId);
+                prijava.setSalaId(null);
+                prijava.setDatumPrijave(LocalDateTime.now());
+                prijava.setNaknada(PoslovnaPravila.NAKNADA);
+
+                Long id = prijavaIspitaDAO.dodajPrijavu(konekcija, prijava);
+
+                prijava.setId(id);
+
+                // 8. Naplata naknade za prijavu ispita.
+                BigDecimal novoStanje = student.getStanjeRacuna().subtract(PoslovnaPravila.NAKNADA);
+
+                if (!studentDAO.azurirajStanjeRacuna(konekcija, studentId, novoStanje)) {
+                    throw new SQLException("Azuriranje stanja racuna nije uspelo.");
+                }
+
+                konekcija.commit();
+
+                return prijava;
+
+            } catch (SQLException | RuntimeException e) {
+
+                konekcija.rollback();
+                throw e;
+            }
+        }
+    }
+}
