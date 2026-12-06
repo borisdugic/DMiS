@@ -21,6 +21,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PrijavaIspitaService {
 
@@ -212,6 +214,79 @@ public class PrijavaIspitaService {
                 konekcija.commit();
 
             } catch (SQLException | RuntimeException e) {
+                konekcija.rollback();
+                throw e;
+            }
+        }
+    }
+    // Rasporedjuje prijavljene studente po salama ispita.
+    public void rasporediStudente(Long ispitId) throws SQLException {
+
+        if (ispitId == null || ispitId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID ispita nije ispravan.");
+        }
+
+        try (Connection konekcija = Konekcija.otvoriKonekciju()) {
+
+            konekcija.setAutoCommit(false);
+
+            try {
+
+                // 1. Provera da li ispit postoji.
+                Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+
+                if (ispit == null) {
+                    throw new NotFoundException("Ispit nije pronadjen.");
+                }
+
+                // 2. Ucitavanje sala dodeljenih ispitu.
+                List<Sala> sale = salaDAO.pronadjiPoIspitu(konekcija, ispitId);
+
+                if (sale.isEmpty()) {
+                    throw new ClientErrorException("Ispitu nisu dodeljene sale.", 409);
+                }
+
+                // 3. Ucitavanje svih prijava za ispit.
+                List<PrijavaIspita> prijave = prijavaIspitaDAO.pronadjiPoIspitu(konekcija, ispitId);
+
+                // 4. Izracunavanje ukupnog kapaciteta ispita.
+                int kapacitet = 0;
+
+                for (Sala sala : sale) {
+                    kapacitet += sala.getKapacitet();
+                }
+
+                // 5. Provera da li ima dovoljno mesta za sve studente.
+                if (prijave.size() > kapacitet) {
+
+                    throw new ClientErrorException("Nema dovoljno mesta za sve prijavljene studente.", 409);
+                }
+
+                // 6. Rasporedjivanje studenata po salama.
+                int indeksPrijave = 0;
+
+                for (Sala sala : sale) {
+
+                    for (int i = 0; i < sala.getKapacitet()
+                            && indeksPrijave < prijave.size(); i++) {
+
+                        PrijavaIspita prijava =
+                                prijave.get(indeksPrijave);
+
+                        if (!prijavaIspitaDAO.dodeliSalu(konekcija, prijava.getId(), sala.getId())) {
+
+                            throw new SQLException("Dodeljivanje sale nije uspelo.");
+                        }
+
+                        indeksPrijave++;
+                    }
+                }
+
+                konekcija.commit();
+
+            } catch (SQLException | RuntimeException e) {
+
                 konekcija.rollback();
                 throw e;
             }

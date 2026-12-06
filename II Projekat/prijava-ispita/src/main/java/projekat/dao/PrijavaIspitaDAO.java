@@ -9,6 +9,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PrijavaIspitaDAO {
 
@@ -139,6 +141,57 @@ public class PrijavaIspitaDAO {
 
                 return rs.getInt(1);
             }
+        }
+    }
+    // Vraca sve prijave za odredjeni ispit.
+    public List<PrijavaIspita> pronadjiPoIspitu(Connection konekcija, Long ispitId) throws SQLException
+    {
+
+        String sql = """
+            SELECT * FROM prijava_ispita
+            WHERE ispit_id = ?
+            ORDER BY datum_prijave, id
+            """;
+
+        List<PrijavaIspita> prijave = new ArrayList<>();
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setLong(1, ispitId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    prijave.add(new PrijavaIspita(
+                            rs.getLong("id"),
+                            rs.getLong("student_id"),
+                            rs.getLong("ispit_id"),
+                            rs.getObject("sala_id", Long.class),
+                            rs.getObject("datum_prijave", LocalDateTime.class),
+                            rs.getBigDecimal("naknada")
+                    ));
+                }
+            }
+        }
+
+        return prijave;
+    }
+
+    // Dodeljuje salu prijavljenom studentu.
+    public boolean dodeliSalu(Connection konekcija, Long prijavaId, Long salaId) throws SQLException
+    {
+        String sql = """
+            UPDATE prijava_ispita
+            SET sala_id = ?
+            WHERE id = ?
+            """;
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setLong(1, salaId);
+            ps.setLong(2, prijavaId);
+
+            return ps.executeUpdate() > 0;
         }
     }
 }
