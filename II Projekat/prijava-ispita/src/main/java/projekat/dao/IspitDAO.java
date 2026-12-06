@@ -40,25 +40,30 @@ public class IspitDAO {
         return null;
     }
 
-    // Vraca listu svih ispita.
-    public List<Ispit> pronadjiSve(Connection konekcija) throws SQLException {
+    // Vraca listu ispita uz stranicenje.
+    public List<Ispit> pronadjiSve(Connection konekcija, int stranica, int velicina) throws SQLException {
 
-        String sql = "SELECT * FROM ispit ORDER BY id";
+        String sql = "SELECT * FROM ispit ORDER BY id LIMIT ? OFFSET ?";
 
         List<Ispit> ispiti = new ArrayList<>();
 
-        try (PreparedStatement ps = konekcija.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
 
-            while (rs.next()) {
-                ispiti.add(new Ispit(
-                        rs.getLong("id"),
-                        rs.getString("naziv"),
-                        rs.getString("nastavnik"),
-                        rs.getObject("datum_vreme", LocalDateTime.class),
-                        rs.getLong("ispitni_rok_id"),
-                        rs.getLong("version")
-                ));
+            ps.setInt(1, velicina);
+            ps.setLong(2, (long) stranica * velicina);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    ispiti.add(new Ispit(
+                            rs.getLong("id"),
+                            rs.getString("naziv"),
+                            rs.getString("nastavnik"),
+                            rs.getObject("datum_vreme", LocalDateTime.class),
+                            rs.getLong("ispitni_rok_id"),
+                            rs.getLong("version")
+                    ));
+                }
             }
         }
 
@@ -130,5 +135,41 @@ public class IspitDAO {
 
             return ps.executeUpdate() > 0;
         }
+    }
+
+    // Vraca listu ispita iz odredjenog roka uz stranicenje.
+    public List<Ispit> pronadjiPoRoku(Connection konekcija, Long rokId, int stranica, int velicina) throws SQLException {
+
+        String sql = """
+            SELECT * FROM ispit
+            WHERE ispitni_rok_id = ?
+            ORDER BY id
+            LIMIT ? OFFSET ?
+            """;
+
+        List<Ispit> ispiti = new ArrayList<>();
+
+        try (PreparedStatement ps = konekcija.prepareStatement(sql)) {
+
+            ps.setLong(1, rokId);
+            ps.setInt(2, velicina);
+            ps.setLong(3, (long) stranica * velicina);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+                    ispiti.add(new Ispit(
+                            rs.getLong("id"),
+                            rs.getString("naziv"),
+                            rs.getString("nastavnik"),
+                            rs.getObject("datum_vreme", LocalDateTime.class),
+                            rs.getLong("ispitni_rok_id"),
+                            rs.getLong("version")
+                    ));
+                }
+            }
+        }
+
+        return ispiti;
     }
 }
