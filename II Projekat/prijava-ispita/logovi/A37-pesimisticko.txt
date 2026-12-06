@@ -1,0 +1,44 @@
+TESTIRANJE KONKURENTNOSTI SA PESIMISTICKIM ZAKLJUCAVANJEM
+
+Datum testiranja: 06.12.2026.
+Indeks: 358
+ID ispita: 1
+
+POCETNI USLOVI
+
+Broj konkurentnih zahteva: 50
+Kapacitet ispita: 28
+Pocetni broj prijava: 0
+Pocetno stanje racuna svakog testnog studenta: 10000.00 RSD
+Naknada za prijavu ispita: 1300.00 RSD
+
+REZULTATI HTTP KLIJENTA
+
+Ukupno zahteva: 50
+Uspesne prijave (201): 28
+Konflikti (409): 22
+Ostale greske: 0
+Trajanje testa: 242 ms
+
+REZULTATI SQL UPITA
+
+Broj prijava u bazi: 28
+Ukupan iznos evidentiranih naknada: 36400.00 RSD
+Broj studenata sa stanjem racuna 8700.00 RSD: 28
+Broj studenata sa stanjem racuna 10000.00 RSD: 22
+Ukupan iznos naplacen sa racuna: 36400.00 RSD
+Broj negativnih racuna: 0
+Prekoracenje kapaciteta: 0
+
+=
+ZAKLJUCAK
+
+Primenom pesimistickog zakljucavanja pomocu SQL naredbe SELECT FOR UPDATE spreceno je istovremeno izvrsavanje kriticnih delova transakcija nad istim ispitom.
+
+Od ukupno 50 zahteva, 28 je uspesno izvrseno, dok su preostala 22 zahteva odbijena.
+
+Kapacitet ispita nije prekoracen, a naplata naknade je ispravno evidentirana za sve uspesne prijave.
+
+U odnosu na test bez zastite, trajanje testa povecano je sa 204 ms na 242 ms, odnosno za 18,63%.
+
+Test potvrduje zastitu kapaciteta ispita, ali ne obuhvata konkurentne prijave istog studenta.
