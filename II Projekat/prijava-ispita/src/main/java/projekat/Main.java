@@ -6,6 +6,8 @@ import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.jackson.JacksonFeature;
 import projekat.rest.StudentREST;
 import projekat.greske.GlobalExceptionMapper;
+import projekat.konfiguracija.JacksonKonfiguracija;
+import projekat.rest.IspitREST;
 
 import java.net.URI;
 
@@ -19,6 +21,8 @@ public class Main {
         konfiguracija.register(JacksonFeature.class);
         konfiguracija.register(StudentREST.class);
         konfiguracija.register(GlobalExceptionMapper.class);
+        konfiguracija.register(JacksonKonfiguracija.class);
+        konfiguracija.register(IspitREST.class);
 
         URI adresa = URI.create("http://localhost:8080/api/");
 
