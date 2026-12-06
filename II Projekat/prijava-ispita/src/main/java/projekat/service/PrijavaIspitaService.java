@@ -144,4 +144,77 @@ public class PrijavaIspitaService {
             }
         }
     }
+    // Odjavljuje ispit i vraca naknadu na racun studenta.
+    public void odjaviIspit(Long studentId, Long ispitId) throws SQLException {
+
+        if (studentId == null || studentId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID studenta nije ispravan.");
+        }
+
+        if (ispitId == null || ispitId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID ispita nije ispravan.");
+        }
+
+        try (Connection konekcija = Konekcija.otvoriKonekciju()) {
+
+            konekcija.setAutoCommit(false);
+
+            try {
+
+                // 1. Provera da li student postoji.
+                Student student = studentDAO.pronadjiPoId(konekcija, studentId);
+
+                if (student == null) {
+                    throw new NotFoundException("Student nije pronadjen.");
+                }
+
+                // 2. Provera da li ispit postoji.
+                Ispit ispit = ispitDAO.pronadjiPoId(konekcija, ispitId);
+
+                if (ispit == null) {
+                    throw new NotFoundException("Ispit nije pronadjen.");
+                }
+
+                // 3. Provera da li je student prijavio ispit.
+                PrijavaIspita prijava = prijavaIspitaDAO.pronadjiPrijavu(konekcija, studentId, ispitId);
+
+                if (prijava == null) {
+                    throw new NotFoundException("Prijava ispita nije pronadjena.");
+                }
+
+                // 4. Provera da li je odjava ispita jos uvek dozvoljena.
+                LocalDate poslednjiDanOdjave = ispit.getDatumVreme()
+                        .toLocalDate()
+                        .minusDays(PoslovnaPravila.ROK_ZA_ODJAVU);
+
+                if (LocalDate.now().isAfter(poslednjiDanOdjave)) {
+
+                    throw new ClientErrorException("Rok za odjavu ispita je istekao.", 409);
+                }
+
+                // 5. Brisanje postojece prijave ispita.
+                if (!prijavaIspitaDAO.obrisiPrijavu(konekcija, prijava.getId())) {
+
+                    throw new ClientErrorException(
+                            "Prijava ispita vise ne postoji.", 409);
+                }
+
+                // 6. Povracaj naknade na racun studenta.
+                BigDecimal novoStanje = student.getStanjeRacuna().add(prijava.getNaknada());
+
+                if (!studentDAO.azurirajStanjeRacuna(konekcija, studentId, novoStanje)) {
+
+                    throw new SQLException("Povracaj naknade nije uspeo.");
+                }
+
+                konekcija.commit();
+
+            } catch (SQLException | RuntimeException e) {
+                konekcija.rollback();
+                throw e;
+            }
+        }
+    }
 }
