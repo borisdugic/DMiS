@@ -1,0 +1,38 @@
+TESTIRANJE KONKURENTNOSTI BEZ ZASTITE
+
+Datum testiranja: 06.12.2026.
+Indeks: 358
+ID ispita: 1
+
+POCETNI USLOVI
+
+Broj konkurentnih zahteva: 50
+Kapacitet ispita: 28
+Pocetni broj prijava: 0
+Pocetno stanje racuna svakog testnog studenta: 10000.00 RSD
+Naknada za prijavu ispita: 1300.00 RSD
+
+REZULTATI HTTP KLIJENTA
+
+Ukupno zahteva: 50
+Uspesne prijave (201): 30
+Konflikti (409): 20
+Ostale greske: 0
+Trajanje testa: 204 ms
+
+REZULTATI SQL UPITA
+
+Broj prijava u bazi: 30
+Ukupan iznos evidentiranih naknada: 39000.00 RSD
+Broj studenata sa stanjem racuna 8700.00 RSD: 30
+Broj studenata sa stanjem racuna 10000.00 RSD: 20
+Ukupan iznos naplacen sa racuna: 39000.00 RSD
+Broj negativnih racuna: 0
+Prekoracenje kapaciteta: 2 studenta
+
+
+
+ZAKLJUCAK
+
+Bez zastite od konkurentnosti vise transakcija moze istovremeno procitati isti broj prijavljenih studenata i proci proveru raspolozivog kapaciteta.
+Umesto maksimalno 28 prijava, evidentirano je 30 prijava, cime je naruseno poslovno pravilo o kapacitetu ispita.
