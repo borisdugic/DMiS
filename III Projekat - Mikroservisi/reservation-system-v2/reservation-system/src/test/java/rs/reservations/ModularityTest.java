@@ -24,14 +24,13 @@ class ModularityTest {
     @Test
     void printModules() {
         modules.forEach(module -> {
-            System.out.println(module);                                   // isti ispis kao ranije
-            String deps = module.getDirectDependencies(modules)           // od kojih modula zavisi
-                    .uniqueModules()                                      // svaki modul samo jednom
-                    .map(ApplicationModule::getName)                      // samo ime modula
+            System.out.println(module);
+            String deps = module.getDirectDependencies(modules).uniqueModules()
+                    .map(ApplicationModule::getName)
                     .sorted()
                     .collect(Collectors.joining(", "));
             System.out.println("> Zavisi od: " + (deps.isEmpty() ? "nijednog modula" : deps));
-            System.out.println();                                         // prazan red između blokova
+                    System.out.println();
         });
     }
 }
