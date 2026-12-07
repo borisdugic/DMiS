@@ -13,6 +13,9 @@ GET {{host}}/api/v1/reservations/my
 GET {{host}}/api/v1/users/me
 Authorization: Basic ana lozinka
 
+### Ko sam ja? - Bez autentifikacije
+GET {{host}}/api/v1/users/me
+
 ### 4. Pretraga resursa sa filterima (Specification)
 GET {{host}}/api/v1/resources?minCapacity=6
 Authorization: Basic ana lozinka
