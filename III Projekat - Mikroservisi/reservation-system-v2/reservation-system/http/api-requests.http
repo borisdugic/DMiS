@@ -208,3 +208,31 @@ Content-Type: application/json
   "endTime": "2026-12-15T10:45:00",
   "purpose": "Test promene konfiguracije - vezba 6"
 }
+
+### Kreiranje rezervacije za Salu A - vezba 7
+POST {{host}}/api/v1/reservations
+Authorization: Basic marko lozinka
+Content-Type: application/json
+
+{
+  "resourceId": 1,
+  "startTime": "2026-12-20T10:00:00",
+  "endTime": "2026-12-20T12:00:00",
+  "purpose": "Test dostupnosti resursa - vezba 7"
+}
+
+### Pregled slobodnih sala od 10 do 11 - vezba 7
+GET {{host}}/api/v1/reservations/availability?categoryId=1&from=2026-12-20T10:00:00&to=2026-12-20T11:00:00
+Authorization: Basic marko lozinka
+
+### Pregled slobodnih sala od 12 do 13 - vezba 7
+GET {{host}}/api/v1/reservations/availability?categoryId=1&from=2026-12-20T12:00:00&to=2026-12-20T13:00:00
+Authorization: Basic marko lozinka
+
+### Pregled slobodnih resursa svih kategorija - vezba 7
+GET {{host}}/api/v1/reservations/availability?from=2026-12-20T10:00:00&to=2026-12-20T11:00:00
+Authorization: Basic marko lozinka
+
+### Analiza SQL upita - vezba 7
+GET {{host}}/api/v1/reservations/availability?categoryId=1&from=2026-12-20T10:00:00&to=2026-12-20T11:00:00
+Authorization: Basic marko lozinka

@@ -161,6 +161,21 @@ public class ReservationService {
 
     // ------------------------------------------------------------------ upiti
 
+    // Vežba 7 – Pronalaženje slobodnih resursa u zadatom terminu.
+    public List<ResourceSummary> findAvailableResources(
+            Long categoryId, LocalDateTime from, LocalDateTime to) {
+
+        if (!to.isAfter(from)) {
+            throw new BusinessRuleException("Kraj mora biti posle početka");
+        }
+
+        return catalogApi.findActiveResources(categoryId)
+                .stream()
+                .filter(resource -> !repository.existsOverlapping(
+                        resource.id(), from, to, ReservationStatus.BLOCKING))
+                .toList();
+    }
+
     public ReservationResponse findById(Long id) {
         UserSummary user = userApi.currentUser();
         Reservation r = get(id);

@@ -9,6 +9,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import rs.reservations.catalog.CatalogApi.ResourceSummary;
 import rs.reservations.reservation.ReservationStatus;
 import rs.reservations.reservation.internal.ReservationDtos.CreateReservationRequest;
 import rs.reservations.reservation.internal.ReservationDtos.DecisionRequest;
@@ -41,6 +42,17 @@ public class ReservationController {
     @Operation(summary = "Moje rezervacije")
     public List<ReservationResponse> mine() {
         return service.findMine();
+    }
+
+    // Vežba 7 – Pregled slobodnih resursa u zadatom terminu.
+    @GetMapping("/reservations/availability")
+    @Operation(summary = "Slobodni resursi u zadatom terminu")
+    public List<ResourceSummary> availability(
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+
+        return service.findAvailableResources(categoryId, from, to);
     }
 
     @GetMapping("/reservations/{id}")

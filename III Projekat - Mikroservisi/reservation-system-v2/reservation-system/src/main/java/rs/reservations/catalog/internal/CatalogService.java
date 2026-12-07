@@ -57,6 +57,18 @@ public class CatalogService implements CatalogApi {
         return mapper.toSummary(r);
     }
 
+    // Vežba 7 – Pronalaženje aktivnih resursa prema kategoriji.
+    @Override
+    public List<ResourceSummary> findActiveResources(Long categoryId) {
+        Specification<Resource> spec = Specification.allOf(
+                activeOnly(true), inCategory(categoryId));
+
+        return resourceRepository.findAll(spec)
+                .stream()
+                .map(mapper::toSummary)
+                .toList();
+    }
+
     // ---------------------------------------------------------------- kategorije
 
     public List<CategoryResponse> findAllCategories() {
