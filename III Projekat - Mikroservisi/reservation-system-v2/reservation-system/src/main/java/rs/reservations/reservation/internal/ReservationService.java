@@ -29,6 +29,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static rs.reservations.reservation.internal.ReservationSpecifications.*;
+//import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Srce modula: pravila rezervisanja.
@@ -39,6 +40,8 @@ import static rs.reservations.reservation.internal.ReservationSpecifications.*;
 @Service
 @Transactional(readOnly = true)
 public class ReservationService {
+   // @Autowired
+   // private rs.reservations.catalog.internal.ResourceRepository resourceRepository;
 
     private static final Logger log = LoggerFactory.getLogger(ReservationService.class);
 
