@@ -132,3 +132,27 @@ Authorization: Basic admin lozinka
 ### Actuator (ADMIN)
 GET {{host}}/actuator/caches
 Authorization: Basic admin lozinka
+
+### Kreiranje rezervacije - RabbitMQ test 3
+POST {{host}}/api/v1/reservations
+Authorization: Basic ana lozinka
+Content-Type: application/json
+
+{
+  "resourceId": 1,
+  "startTime": "2026-12-11T10:00:00",
+  "endTime": "2026-12-11T12:00:00",
+  "purpose": "Pracenje RabbitMQ poruke"
+}
+
+### Kreiranje rezervacije - Retry i DLQ
+POST {{host}}/api/v1/reservations
+Authorization: Basic marko lozinka
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2026-12-13T10:00:00",
+  "endTime": "2026-12-13T12:00:00",
+  "purpose": "Test Retry i DLQ - vezba 3"
+}

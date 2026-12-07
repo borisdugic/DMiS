@@ -50,7 +50,7 @@ app:
     max-active-per-user: 3
     scheduler-delay: PT1M
   notification:
-    simulate-failure-for: ""   # npr. "marko" → obaveštenja za marka "padaju" (vežba)
+    simulate-failure-for: "marko"   # npr. "marko" → obaveštenja za marka "padaju" (vežba)
 
 logging:
   pattern:
