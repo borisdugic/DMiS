@@ -236,3 +236,40 @@ Authorization: Basic marko lozinka
 ### Analiza SQL upita - vezba 7
 GET {{host}}/api/v1/reservations/availability?categoryId=1&from=2026-12-20T10:00:00&to=2026-12-20T11:00:00
 Authorization: Basic marko lozinka
+
+### Otkazivanje stare rezervacije korisnika Ana
+POST {{host}}/api/v1/reservations/1/cancel
+Authorization: Basic ana lozinka
+
+### Kreiranje rezervacije - vezba 8
+POST {{host}}/api/v1/reservations
+Authorization: Basic ana lozinka
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2026-12-21T10:00:00",
+  "endTime": "2026-12-21T12:00:00",
+  "purpose": "Test statistike - vezba 8"
+}
+
+### Odobravanje rezervacije - vezba 8
+POST {{host}}/api/v1/reservations/7/approve
+Authorization: Basic jelena lozinka
+Content-Type: application/json
+
+{
+  "note": "Odobreno - test statistike"
+}
+
+### Pregled statistike kao administrator - vezba 8
+GET {{host}}/api/v1/statistics
+Authorization: Basic admin lozinka
+
+### Pregled statistike kao obican korisnik - vezba 8
+GET {{host}}/api/v1/statistics
+Authorization: Basic ana lozinka
+
+### Pregled statistike nakon restarta - vezba 8
+GET {{host}}/api/v1/statistics
+Authorization: Basic admin lozinka
