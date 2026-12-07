@@ -48,6 +48,7 @@ app:
   reservation:
     max-duration: 72h
     max-active-per-user: 3
+    min-duration: 1h
     scheduler-delay: PT1M
   notification:
     simulate-failure-for: ""   # npr. "marko" → obaveštenja za marka "padaju" (vežba)

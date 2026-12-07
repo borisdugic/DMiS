@@ -12,4 +12,5 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "app.reservation")
 public record ReservationProperties(
         @DefaultValue("72h") Duration maxDuration,
-        @DefaultValue("3") int maxActivePerUser) { }
+        @DefaultValue("3") int maxActivePerUser,
+        @DefaultValue("30m") Duration minDuration) { }

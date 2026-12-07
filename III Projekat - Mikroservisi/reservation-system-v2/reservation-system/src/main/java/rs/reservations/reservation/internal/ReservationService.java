@@ -40,8 +40,8 @@ import static rs.reservations.reservation.internal.ReservationSpecifications.*;
 @Service
 @Transactional(readOnly = true)
 public class ReservationService {
-   // @Autowired
-   // private rs.reservations.catalog.internal.ResourceRepository resourceRepository;
+    // @Autowired
+    // private rs.reservations.catalog.internal.ResourceRepository resourceRepository;
 
     private static final Logger log = LoggerFactory.getLogger(ReservationService.class);
 
@@ -196,11 +196,18 @@ public class ReservationService {
         if (!start.isAfter(now)) {
             throw new BusinessRuleException("Početak mora biti u budućnosti");
         }
+
         if (!end.isAfter(start)) {
             throw new BusinessRuleException("Kraj mora biti posle početka");
         }
+
         if (Duration.between(start, end).compareTo(properties.maxDuration()) > 0) {
             throw new BusinessRuleException("Rezervacija može trajati najviše " + properties.maxDuration().toHours() + " h");
+        }
+
+        // Vežba 6 – Provera minimalnog trajanja rezervacije.
+        if (Duration.between(start, end).compareTo(properties.minDuration()) < 0) {
+            throw new BusinessRuleException("Rezervacija mora trajati najmanje " + properties.minDuration().toMinutes() + " min");
         }
     }
 

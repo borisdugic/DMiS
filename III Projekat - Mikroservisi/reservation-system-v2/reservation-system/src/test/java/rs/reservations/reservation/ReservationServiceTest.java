@@ -52,7 +52,7 @@ class ReservationServiceTest {
     void setUp() {
         service = new ReservationService(repository, catalogApi, userApi, events,
                 Mappers.getMapper(ReservationMapper.class),
-                new ReservationProperties(Duration.ofHours(72), 3), clock);
+                new ReservationProperties(Duration.ofHours(72), 3, Duration.ofMinutes(30)), clock);
     }
 
     @Test
@@ -102,6 +102,21 @@ class ReservationServiceTest {
                 .hasMessageContaining("najviše 72");
 
         verifyNoInteractions(catalogApi);      // ni ne stižemo do zaključavanja resursa
+    }
+
+    // Vežba 6 – Provera minimalnog trajanja rezervacije.
+    @Test
+    void create_rejectsTooShortReservation() {
+        when(userApi.currentUser()).thenReturn(ANA);
+
+        assertThatThrownBy(() -> service.create(
+                new CreateReservationRequest(1L, tomorrow10h, tomorrow10h.plusMinutes(15), null)))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("najmanje 30");
+
+        verifyNoInteractions(catalogApi);
+        verifyNoInteractions(repository);
+        verifyNoInteractions(events);
     }
 
     @Test
