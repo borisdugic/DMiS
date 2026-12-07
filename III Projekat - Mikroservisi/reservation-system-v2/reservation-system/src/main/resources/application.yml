@@ -1,0 +1,66 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: reservation-system
+
+  # ---- Baza: MySQL/MariaDB iz XAMPP-a (root bez lozinke) ----
+  datasource:
+    url: ${DB_URL:jdbc:mariadb://localhost:3306/reservations?createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  # ---- Šemu baze pravi i menja ISKLJUČIVO Flyway (src/main/resources/db/migration) ----
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: none          # Hibernate više ne dira tabele
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+# ---- Actuator: nadzor aplikacije ----
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,caches
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    rabbit:
+      enabled: false          # uključuje se tek uz profil "rabbit"
+
+# ---- Naša podešavanja (čitaju ih @ConfigurationProperties klase) ----
+app:
+  scheduling:
+    enabled: true
+  reservation:
+    max-duration: 72h
+    max-active-per-user: 3
+    scheduler-delay: PT1M
+  notification:
+    simulate-failure-for: ""   # npr. "marko" → obaveštenja za marka "padaju" (vežba)
+
+logging:
+  pattern:
+    level: "%5p [cid:%X{cid:-}]"
+  level:
+    rs.reservations: INFO
+    # org.hibernate.SQL: DEBUG
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha

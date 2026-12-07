@@ -1,0 +1,131 @@
+### IntelliJ HTTP Client (Ultimate) – isti redosled kao "Redosled poziva za demo" u prezentaciji.
+### Korisnici: ana, marko (USER), jelena (APPROVER), admin (ADMIN); lozinka: lozinka
+### PRE ČASA: zameni datume budućim datumima.
+@host = http://localhost:8080
+
+### 1. Aplikacija radi (javno)
+GET {{host}}/actuator/health
+
+### 2. Bez prijave → 401
+GET {{host}}/api/v1/reservations/my
+
+### 3. Ko sam ja?
+GET {{host}}/api/v1/users/me
+Authorization: Basic ana lozinka
+
+### 4. Pretraga resursa sa filterima (Specification)
+GET {{host}}/api/v1/resources?minCapacity=6
+Authorization: Basic ana lozinka
+
+### 5. Ana pravi rezervaciju → 201 PENDING (pogledaj RabbitMQ i log)
+POST {{host}}/api/v1/reservations
+Authorization: Basic ana lozinka
+Content-Type: application/json
+
+{
+  "resourceId": 1,
+  "startTime": "2026-11-10T10:00:00",
+  "endTime": "2026-11-10T12:00:00",
+  "purpose": "Sastanak tima"
+}
+
+### 6. Isti zahtev ponovo → 409 (termin zauzet)
+POST {{host}}/api/v1/reservations
+Authorization: Basic ana lozinka
+Content-Type: application/json
+
+{
+  "resourceId": 1,
+  "startTime": "2026-11-10T10:00:00",
+  "endTime": "2026-11-10T12:00:00",
+  "purpose": "Sastanak tima"
+}
+
+### 7. Marko pokušava da odobri → 403 (zameni 1 id-jem iz koraka 5)
+POST {{host}}/api/v1/reservations/1/approve
+Authorization: Basic marko lozinka
+
+### 8. Jelena vidi zahteve na čekanju
+GET {{host}}/api/v1/reservations?status=PENDING
+Authorization: Basic jelena lozinka
+
+### 9. Jelena odobrava → 200 APPROVED
+POST {{host}}/api/v1/reservations/1/approve
+Authorization: Basic jelena lozinka
+Content-Type: application/json
+
+{ "note": "Odobreno" }
+
+### 10. Admin: poslata obaveštenja
+GET {{host}}/api/v1/notifications
+Authorization: Basic admin lozinka
+
+### ---------------- Ostali pozivi ----------------
+
+### Moje rezervacije
+GET {{host}}/api/v1/reservations/my
+Authorization: Basic ana lozinka
+
+### Jedna rezervacija
+GET {{host}}/api/v1/reservations/1
+Authorization: Basic ana lozinka
+
+### Odbijanje
+POST {{host}}/api/v1/reservations/1/reject
+Authorization: Basic jelena lozinka
+Content-Type: application/json
+
+{ "note": "Sala je zauzeta zbog renoviranja" }
+
+### Otkazivanje (vlasnik ili admin)
+POST {{host}}/api/v1/reservations/1/cancel
+Authorization: Basic ana lozinka
+
+### Zauzeti termini resursa
+GET {{host}}/api/v1/resources/1/occupied
+Authorization: Basic ana lozinka
+
+### Kategorije
+GET {{host}}/api/v1/categories
+Authorization: Basic ana lozinka
+
+### Nova kategorija (ADMIN)
+POST {{host}}/api/v1/categories
+Authorization: Basic admin lozinka
+Content-Type: application/json
+
+{ "name": "Kamere", "description": "Video oprema" }
+
+### Nov resurs (ADMIN)
+POST {{host}}/api/v1/resources
+Authorization: Basic admin lozinka
+Content-Type: application/json
+
+{
+  "name": "Sala C",
+  "inventoryCode": "SALA-C",
+  "description": "Sala za obuke",
+  "location": "2. sprat",
+  "capacity": 12,
+  "categoryId": 1
+}
+
+### Jedan resurs – pogledaj zaglavlje ETag u odgovoru
+GET {{host}}/api/v1/resources/1
+Authorization: Basic admin lozinka
+
+### Izmena sa If-Match (stavi verziju iz ETag-a; stara verzija → 412)
+PUT {{host}}/api/v1/resources/1
+Authorization: Basic admin lozinka
+If-Match: "0"
+Content-Type: application/json
+
+{ "name": "Sala A – renovirana", "inventoryCode": "SALA-A", "location": "Prizemlje", "capacity": 22, "categoryId": 1 }
+
+### Deaktivacija resursa – soft delete (ADMIN) → 204
+DELETE {{host}}/api/v1/resources/5
+Authorization: Basic admin lozinka
+
+### Actuator (ADMIN)
+GET {{host}}/actuator/caches
+Authorization: Basic admin lozinka

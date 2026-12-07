@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ReservationsApplication [lokalni događaji]" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="rs.reservations.ReservationsApplication" />
+    <module name="reservation-system" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

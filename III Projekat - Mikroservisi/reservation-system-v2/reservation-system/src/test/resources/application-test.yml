@@ -1,0 +1,14 @@
+# Testovi: H2 baza u memoriji. Flyway pokreće ISTE migracije kao na MariaDB-u,
+# pa testovi proveravaju i same migracije.
+spring:
+  datasource:
+    url: jdbc:h2:mem:reservations;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER,VALUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+app:
+  scheduling:
+    enabled: false            # zakazani posao ne radi u testovima
+  reservation:
+    max-active-per-user: 10

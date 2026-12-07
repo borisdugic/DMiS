@@ -1,0 +1,23 @@
+# Uključuje se profilom "rabbit" (run konfiguracija "ReservationsApplication [RabbitMQ]").
+# RabbitMQ mora da radi lokalno: port 5672, konzola http://localhost:15672 (guest / guest).
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        # Ako obrada poruke baci izuzetak: još 2 pokušaja (ukupno 3), sa pauzom 2s, pa 4s.
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 2s
+          multiplier: 2
+        # Posle poslednjeg neuspeha poruka se NE vraća u red, nego ide u dead letter red.
+        default-requeue-rejected: false
+
+management:
+  health:
+    rabbit:
+      enabled: true
