@@ -156,3 +156,31 @@ Content-Type: application/json
   "endTime": "2026-12-13T12:00:00",
   "purpose": "Test Retry i DLQ - vezba 3"
 }
+
+### Pregled resursa - namerna greska (vezba 5)
+GET {{host}}/api/v1/resources
+Authorization: Basic ana lozinka
+
+### Pregled resursa nakon migracije V6
+GET {{host}}/api/v1/resources/1
+Authorization: Basic ana lozinka
+
+### Izmena sprata resursa - vezba 5
+PUT {{host}}/api/v1/resources/1
+Authorization: Basic admin lozinka
+Content-Type: application/json
+If-Match: "0"
+
+{
+  "name": "Sala A",
+  "inventoryCode": "SALA-A",
+  "description": "Velika sala sa projektorom",
+  "location": "Drugi sprat",
+  "capacity": 20,
+  "categoryId": 1,
+  "floorNumber": 2
+}
+
+### Konacna provera resursa - vezba 5
+GET {{host}}/api/v1/resources/1
+Authorization: Basic ana lozinka

@@ -21,9 +21,11 @@ public final class CatalogDtos {
             @Size(max = 1000) String description,
             @Size(max = 150) String location,
             @Min(value = 1, message = "Kapacitet mora biti bar 1") Integer capacity,
-            @NotNull(message = "Kategorija je obavezna") Long categoryId) { }
+            @NotNull(message = "Kategorija je obavezna") Long categoryId,
+            Integer floorNumber) { }
 
     public record ResourceResponse(
             Long id, String name, String inventoryCode, String description, String location,
-            Integer capacity, boolean active, Long categoryId, String categoryName, Long version) { }
+            Integer capacity, boolean active, Long categoryId, String categoryName, Long version,
+            Integer floorNumber) { }
 }

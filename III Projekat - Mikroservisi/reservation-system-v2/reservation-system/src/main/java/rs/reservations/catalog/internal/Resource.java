@@ -20,6 +20,10 @@ public class Resource extends BaseEntity {
     @Column(length = 150)
     private String location;
 
+    /** Sprat na kojem se resurs nalazi. */
+    @Column(name = "floor_number")
+    private Integer floorNumber;
+
     /** Broj mesta (za sale i vozila); može biti prazno. */
     private Integer capacity;
 
@@ -33,16 +37,31 @@ public class Resource extends BaseEntity {
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+
     public String getInventoryCode() { return inventoryCode; }
     public void setInventoryCode(String inventoryCode) { this.inventoryCode = inventoryCode; }
+
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
+
+    public Integer getFloorNumber()
+    {
+        return floorNumber;
+    }
+    public void setFloorNumber(Integer floorNumber)
+    {
+        this.floorNumber = floorNumber;
+    }
+
     public Integer getCapacity() { return capacity; }
     public void setCapacity(Integer capacity) { this.capacity = capacity; }
+
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
     public Category getCategory() { return category; }
     public void setCategory(Category category) { this.category = category; }
 }
