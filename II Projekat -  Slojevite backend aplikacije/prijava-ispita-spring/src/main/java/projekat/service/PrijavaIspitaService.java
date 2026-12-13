@@ -45,14 +45,16 @@ public class PrijavaIspitaService {
 
         validirajId(studentId, ispitId);
 
-        // 1. Provera postojanja studenta.
-        Student student = studentRepository.findById(studentId)
+        // 1. Provera postojanja i zakljucavanje studenta.
+        Student student = studentRepository
+                .pronadjiPoIdSaZakljucavanjem(studentId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Student nije pronadjen."
                 ));
 
-        // 2. Provera postojanja ispita.
-        Ispit ispit = ispitRepository.findById(ispitId)
+        // 2. Provera postojanja i zakljucavanje ispita.
+        Ispit ispit = ispitRepository
+                .pronadjiPoIdSaZakljucavanjem(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -165,14 +167,16 @@ public class PrijavaIspitaService {
 
         validirajId(studentId, ispitId);
 
-        // 1. Provera postojanja studenta.
-        Student student = studentRepository.findById(studentId)
+        // 1. Provera postojanja i zakljucavanje studenta.
+        Student student = studentRepository
+                .pronadjiPoIdSaZakljucavanjem(studentId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Student nije pronadjen."
                 ));
 
-        // 2. Provera postojanja ispita.
-        Ispit ispit = ispitRepository.findById(ispitId)
+        // 2. Provera postojanja i zakljucavanje ispita.
+        Ispit ispit = ispitRepository
+                .pronadjiPoIdSaZakljucavanjem(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -217,8 +221,8 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 2. Provera postojanja ispita.
-        ispitRepository.findById(ispitId)
+        // 2. Provera postojanja i zakljucavanje ispita.
+        ispitRepository.pronadjiPoIdSaZakljucavanjem(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -268,6 +272,7 @@ public class PrijavaIspitaService {
             }
         }
     }
+
     // Pronalazenje liste prijavljenih studenata za odredjeni ispit.
     @Transactional(readOnly = true)
     public List<PrijavaIspita> pronadjiPrijavljeneStudente(
