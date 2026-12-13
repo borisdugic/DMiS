@@ -1,5 +1,7 @@
 package projekat.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,10 @@ import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/studenti")
+@Tag(
+        name = "Studenti",
+        description = "Upravljanje podacima o studentima"
+)
 public class StudentController {
 
     private final StudentService studentService;
@@ -24,6 +30,10 @@ public class StudentController {
     }
 
     // Pronalazenje svih studenata uz stranicenje.
+    @Operation(
+            summary = "Prikaz svih studenata",
+            description = "Pronalazenje studenata uz stranicenje."
+    )
     @GetMapping
     public List<StudentOdgovorDTO> pronadjiSve(
             @RequestParam(defaultValue = "0") int page,
@@ -36,6 +46,10 @@ public class StudentController {
     }
 
     // Pronalazenje studenta prema identifikatoru.
+    @Operation(
+            summary = "Prikaz studenta",
+            description = "Pronalazenje studenta prema identifikatoru."
+    )
     @GetMapping("/{id}")
     public StudentOdgovorDTO pronadjiPoId(
             @PathVariable Long id) {
@@ -52,6 +66,10 @@ public class StudentController {
     }
 
     // Dodavanje novog studenta.
+    @Operation(
+            summary = "Dodavanje studenta",
+            description = "Kreiranje novog studenta."
+    )
     @PostMapping
     public ResponseEntity<StudentOdgovorDTO> dodajStudenta(
             @Valid @RequestBody StudentZahtevDTO zahtev) {
@@ -68,6 +86,10 @@ public class StudentController {
     }
 
     // Izmena postojeceg studenta.
+    @Operation(
+            summary = "Izmena studenta",
+            description = "Izmena podataka postojeceg studenta."
+    )
     @PutMapping("/{id}")
     public ResponseEntity<Void> izmeniStudenta(
             @PathVariable Long id,
@@ -88,6 +110,10 @@ public class StudentController {
     }
 
     // Brisanje studenta prema identifikatoru.
+    @Operation(
+            summary = "Brisanje studenta",
+            description = "Brisanje studenta prema identifikatoru."
+    )
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> obrisiStudenta(
             @PathVariable Long id) {

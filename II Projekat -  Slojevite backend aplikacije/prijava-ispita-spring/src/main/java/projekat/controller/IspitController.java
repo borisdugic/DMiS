@@ -1,5 +1,7 @@
 package projekat.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,10 @@ import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/ispiti")
+@Tag(
+        name = "Ispiti",
+        description = "Upravljanje ispitima i filtriranje po rokovima"
+)
 public class IspitController {
 
     private final IspitService ispitService;
@@ -24,6 +30,10 @@ public class IspitController {
     }
 
     // Pronalazenje ispita uz filtriranje i stranicenje.
+    @Operation(
+            summary = "Prikaz svih ispita",
+            description = "Pronalazenje ispita uz filtriranje po roku i stranicenje."
+    )
     @GetMapping
     public List<IspitOdgovorDTO> pronadjiSve(
             @RequestParam(required = false) Long rokId,
@@ -37,6 +47,10 @@ public class IspitController {
     }
 
     // Pronalazenje ispita prema identifikatoru.
+    @Operation(
+            summary = "Prikaz ispita",
+            description = "Pronalazenje ispita prema identifikatoru."
+    )
     @GetMapping("/{id}")
     public IspitOdgovorDTO pronadjiPoId(
             @PathVariable Long id) {
@@ -53,6 +67,10 @@ public class IspitController {
     }
 
     // Dodavanje novog ispita.
+    @Operation(
+            summary = "Dodavanje ispita",
+            description = "Kreiranje novog ispita u odgovarajucem ispitnom roku."
+    )
     @PostMapping
     public ResponseEntity<IspitOdgovorDTO> dodajIspit(
             @Valid @RequestBody IspitZahtevDTO zahtev) {
@@ -69,6 +87,10 @@ public class IspitController {
     }
 
     // Izmena postojeceg ispita.
+    @Operation(
+            summary = "Izmena ispita",
+            description = "Izmena podataka postojeceg ispita."
+    )
     @PutMapping("/{id}")
     public ResponseEntity<Void> izmeniIspit(
             @PathVariable Long id,
@@ -89,6 +111,10 @@ public class IspitController {
     }
 
     // Brisanje ispita prema identifikatoru.
+    @Operation(
+            summary = "Brisanje ispita",
+            description = "Brisanje ispita prema identifikatoru."
+    )
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> obrisiIspit(
             @PathVariable Long id) {

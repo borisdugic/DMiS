@@ -1,5 +1,7 @@
 package projekat.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/prijave")
+@Tag(
+        name = "Prijave ispita",
+        description = "Prijavljivanje, odjavljivanje i raspored studenata"
+)
 public class PrijavaIspitaController {
 
     private final PrijavaIspitaService prijavaIspitaService;
@@ -26,6 +32,10 @@ public class PrijavaIspitaController {
     }
 
     // Prijavljivanje ispita i naplata naknade.
+    @Operation(
+            summary = "Prijavljivanje ispita",
+            description = "Prijavljivanje ispita uz naplatu naknade studentu."
+    )
     @PostMapping
     public ResponseEntity<PrijavaIspitaOdgovorDTO> prijaviIspit(
             @Valid @RequestBody PrijavaIspitaZahtevDTO zahtev) {
@@ -41,6 +51,10 @@ public class PrijavaIspitaController {
     }
 
     // Odjavljivanje ispita i povracaj naknade.
+    @Operation(
+            summary = "Odjavljivanje ispita",
+            description = "Odjavljivanje ispita uz povracaj naknade studentu."
+    )
     @DeleteMapping("/{studentId}/{ispitId}")
     public ResponseEntity<Void> odjaviIspit(
             @PathVariable Long studentId,
@@ -52,6 +66,10 @@ public class PrijavaIspitaController {
     }
 
     // Rasporedjivanje prijavljenih studenata po salama.
+    @Operation(
+            summary = "Raspored studenata po salama",
+            description = "Rasporedjivanje studenata prema kapacitetu sala."
+    )
     @PostMapping("/raspored/{ispitId}")
     public ResponseEntity<Void> rasporediStudente(
             @PathVariable Long ispitId) {
@@ -62,6 +80,10 @@ public class PrijavaIspitaController {
     }
 
     // Pronalazenje liste prijavljenih studenata za ispit.
+    @Operation(
+            summary = "Lista prijavljenih studenata",
+            description = "Prikaz prijavljenih studenata i dodeljenih sala."
+    )
     @GetMapping("/ispit/{ispitId}")
     public List<PrijavljeniStudentDTO> pronadjiPrijavljeneStudente(
             @PathVariable Long ispitId) {
