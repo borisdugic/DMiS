@@ -379,3 +379,28 @@ GET {{baseUrl}}/api/nepostojeca
 ### Prikaz OpenAPI specifikacije - 200
 GET {{baseUrl}}/v3/api-docs
 Accept: application/json
+
+### ==================================================
+### 6. POREDJENJE SQL UPITA
+### ==================================================
+
+### 1. Pronalazenje studenta prema ID-u
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
+
+### 2. Filtriranje i stranicenje ispita
+GET http://localhost:8080/api/ispiti?rokId=1&page=0&size=2
+Accept: application/json
+
+### 3. Lista prijavljenih studenata za ispit
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
+
+### 4. Prijava ispita i naplata naknade
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 7,
+  "ispitId": 1
+}
