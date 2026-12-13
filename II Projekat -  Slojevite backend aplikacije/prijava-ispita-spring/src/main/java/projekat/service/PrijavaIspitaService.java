@@ -268,4 +268,27 @@ public class PrijavaIspitaService {
             }
         }
     }
+    // Pronalazenje liste prijavljenih studenata za odredjeni ispit.
+    @Transactional(readOnly = true)
+    public List<PrijavaIspita> pronadjiPrijavljeneStudente(
+            Long ispitId) {
+
+        // 1. Validacija identifikatora ispita.
+        if (ispitId == null || ispitId <= 0) {
+
+            throw new IllegalArgumentException(
+                    "ID ispita mora biti pozitivan."
+            );
+        }
+
+        // 2. Provera postojanja ispita.
+        ispitRepository.findById(ispitId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Ispit nije pronadjen."
+                ));
+
+        // 3. Pronalazenje prijavljenih studenata.
+        return prijavaIspitaRepository
+                .pronadjiPrijavljeneStudente(ispitId);
+    }
 }
