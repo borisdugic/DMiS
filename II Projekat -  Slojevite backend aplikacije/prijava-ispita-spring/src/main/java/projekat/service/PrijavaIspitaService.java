@@ -1,5 +1,6 @@
 package projekat.service;
 
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import projekat.model.Ispit;
@@ -51,9 +52,8 @@ public class PrijavaIspitaService {
                         "Student nije pronadjen."
                 ));
 
-        // 2. Provera postojanja ispita uz optimisticko zakljucavanje.
-        Ispit ispit = ispitRepository
-                .pronadjiPoIdSaPovecanjemVerzije(ispitId)
+        // 2. Provera postojanja ispita.
+        Ispit ispit = ispitRepository.findById(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -124,12 +124,15 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 8. Naplata naknade sa racuna studenta.
+        // 8. Optimisticka provera i povecavanje verzije ispita.
+        proveriIPovecajVerzijuIspita(ispit);
+
+        // 9. Naplata naknade sa racuna studenta.
         student.setStanjeRacuna(
                 student.getStanjeRacuna().subtract(naknada)
         );
 
-        // 9. Kreiranje prijave ispita.
+        // 10. Kreiranje prijave ispita.
         PrijavaIspita prijava = new PrijavaIspita();
 
         prijava.setStudent(student);
@@ -138,7 +141,7 @@ public class PrijavaIspitaService {
         prijava.setDatumPrijave(LocalDateTime.now());
         prijava.setNaknada(naknada);
 
-        // 10. Cuvanje prijave ispita.
+        // 11. Cuvanje prijave ispita.
         return prijavaIspitaRepository.save(prijava);
     }
 
@@ -172,9 +175,8 @@ public class PrijavaIspitaService {
                         "Student nije pronadjen."
                 ));
 
-        // 2. Provera postojanja ispita uz optimisticko zakljucavanje.
-        Ispit ispit = ispitRepository
-                .pronadjiPoIdSaPovecanjemVerzije(ispitId)
+        // 2. Provera postojanja ispita.
+        Ispit ispit = ispitRepository.findById(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -198,12 +200,15 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 5. Povracaj naknade na racun studenta.
+        // 5. Optimisticka provera i povecavanje verzije ispita.
+        proveriIPovecajVerzijuIspita(ispit);
+
+        // 6. Povracaj naknade na racun studenta.
         student.setStanjeRacuna(
                 student.getStanjeRacuna().add(prijava.getNaknada())
         );
 
-        // 6. Brisanje prijave ispita.
+        // 7. Brisanje prijave ispita.
         prijavaIspitaRepository.delete(prijava);
     }
 
@@ -219,8 +224,8 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 2. Provera postojanja ispita uz optimisticko zakljucavanje.
-        ispitRepository.pronadjiPoIdSaPovecanjemVerzije(ispitId)
+        // 2. Provera postojanja ispita.
+        Ispit ispit = ispitRepository.findById(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -254,7 +259,10 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 7. Rasporedjivanje studenata po salama.
+        // 7. Optimisticka provera i povecavanje verzije ispita.
+        proveriIPovecajVerzijuIspita(ispit);
+
+        // 8. Rasporedjivanje studenata po salama.
         int indeksPrijave = 0;
 
         for (Sala sala : sale) {
@@ -293,5 +301,22 @@ public class PrijavaIspitaService {
         // 3. Pronalazenje prijavljenih studenata.
         return prijavaIspitaRepository
                 .pronadjiPrijavljeneStudente(ispitId);
+    }
+
+    // Provera postojece verzije ispita i njeno povecavanje.
+    private void proveriIPovecajVerzijuIspita(Ispit ispit) {
+
+        int brojAzuriranihZapisa = ispitRepository.azurirajVerziju(
+                ispit.getId(),
+                ispit.getVersion()
+        );
+
+        if (brojAzuriranihZapisa == 0) {
+
+            throw new ObjectOptimisticLockingFailureException(
+                    Ispit.class,
+                    ispit.getId()
+            );
+        }
     }
 }

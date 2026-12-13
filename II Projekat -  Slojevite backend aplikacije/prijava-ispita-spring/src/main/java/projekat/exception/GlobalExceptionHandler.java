@@ -3,6 +3,7 @@ package projekat.exception;
 import jakarta.persistence.OptimisticLockException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
@@ -113,6 +114,19 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // Obrada konflikata pri zakljucavanju zapisa u bazi.
+    @ExceptionHandler(CannotAcquireLockException.class)
+    public ProblemDetail obradiKonfliktZakljucavanja(
+            Exception e) {
+
+        logger.warn("Doslo je do konflikta zakljucavanja.", e);
+
+        return kreirajProblem(
+                HttpStatus.CONFLICT,
+                "Doslo je do konflikta zakljucavanja. Pokusajte ponovo."
+        );
+    }
+
     // Obrada narusavanja ogranicenja baze podataka.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail obradiOgranicenjeBaze(
@@ -165,7 +179,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> obradiNeocekivanuGresku(
             Exception e) {
 
-        // Provera konflikta verzija unutar izuzetaka transakcije.
+        // Provera konflikata unutar izuzetaka transakcije.
         Throwable uzrok = e;
 
         while (uzrok != null) {
@@ -176,6 +190,13 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                         .status(HttpStatus.CONFLICT)
                         .body(obradiOptimistickiKonflikt(e));
+            }
+
+            if (uzrok instanceof CannotAcquireLockException) {
+
+                return ResponseEntity
+                        .status(HttpStatus.CONFLICT)
+                        .body(obradiKonfliktZakljucavanja(e));
             }
 
             uzrok = uzrok.getCause();

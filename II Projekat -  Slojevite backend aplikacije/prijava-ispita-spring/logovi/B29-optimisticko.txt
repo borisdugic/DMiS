@@ -1,0 +1,76 @@
+TESTIRANJE KONKURENTNOSTI SA OPTIMISTICKIM ZAKLJUCAVANJEM
+
+Datum testiranja: 13.12.2026.
+Indeks: 358
+ID ispita: 1
+
+POCETNI USLOVI
+
+Broj konkurentnih zahteva: 50
+Kapacitet ispita: 28
+Pocetni broj prijava: 0
+Pocetno stanje racuna svakog testnog studenta: 10000.00 RSD
+Naknada za prijavu ispita: 1300.00 RSD
+
+REZULTATI HTTP KLIJENTA
+
+Ukupno zahteva: 50
+Uspesne prijave (201): 6
+Konflikti (409): 44
+Ostale greske: 0
+Trajanje testa: 530 ms
+
+REZULTATI SQL UPITA
+
+Broj prijava u bazi: 6
+Ukupan iznos evidentiranih naknada: 7800.00 RSD
+Broj studenata sa stanjem racuna 8700.00 RSD: 6
+Broj studenata sa stanjem racuna 10000.00 RSD: 44
+Ukupan iznos naplacen sa racuna: 7800.00 RSD
+Broj negativnih racuna: 0
+Prekoracenje kapaciteta: 0
+
+PROVERA VERZIJA ZAPISA
+
+Broj testnih studenata sa verzijom 1: 6
+Broj testnih studenata sa verzijom 0: 44
+Pocetna verzija ispita: 0
+Zavrsna verzija ispita: 6
+
+==================================================
+
+ZAKLJUCAK
+
+Primenom optimistickog zakljucavanja pomocu anotacije
+@Version i uslovnog JPQL UPDATE upita za povecavanje
+verzije ispita spreceno je izvrsavanje konkurentnih
+izmena zasnovanih na zastareloj verziji zapisa.
+
+Od ukupno 50 zahteva, 6 je uspesno izvrseno, dok su
+preostala 44 zahteva odbijena zbog konflikta verzija.
+
+Kapacitet ispita nije prekoracen, a naplata naknade
+je ispravno evidentirana za sve uspesne prijave.
+
+Verzije uspesno prijavljenih studenata povecane su
+sa 0 na 1, dok su verzije ostalih studenata ostale
+nepromenjene.
+
+Verzija ispita povecana je sa 0 na 6, sto odgovara
+broju uspesno izvrsenih prijava.
+
+U odnosu na optimisticko zakljucavanje u Delu A,
+trajanje testa smanjeno je sa 583 ms na 530 ms,
+odnosno za 9,09%.
+
+Obe implementacije ocuvale su konzistentnost
+podataka i sprecile prekoracenje kapaciteta ispita.
+
+Razlika u trajanju odnosi se na konkretna izvrsavanja
+testova i ne predstavlja opsti zakljucak o performansama.
+
+Automatsko ponavljanje neuspesnih transakcija nije
+implementirano, zbog cega su 22 mesta ostala slobodna.
+
+Test potvrduje zastitu kapaciteta ispita, ali ne
+obuhvata konkurentne prijave istog studenta.
