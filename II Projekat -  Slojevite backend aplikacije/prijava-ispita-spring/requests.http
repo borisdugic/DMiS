@@ -1,0 +1,381 @@
+@baseUrl = http://localhost:8080
+@studentId = 58
+@ispitId = 11
+
+
+### ==================================================
+### 1. STUDENTI
+### ==================================================
+
+### Prikaz svih studenata - 200
+GET {{baseUrl}}/api/studenti
+Accept: application/json
+
+### Prikaz studenta po ID-u - 200
+GET {{baseUrl}}/api/studenti/1
+Accept: application/json
+
+### Dodavanje novog studenta - 201
+POST {{baseUrl}}/api/studenti
+Content-Type: application/json
+
+{
+  "brojIndeksa": "35899/2026",
+  "ime": "Test",
+  "prezime": "Student358",
+  "stanjeRacuna": 5000.00
+}
+
+### Izmena studenta - 204
+PUT {{baseUrl}}/api/studenti/{{studentId}}
+Content-Type: application/json
+
+{
+  "brojIndeksa": "35899/2026",
+  "ime": "TestIzmena",
+  "prezime": "Student358",
+  "stanjeRacuna": 7000.00
+}
+
+### Provera studenta nakon izmene - 200
+GET {{baseUrl}}/api/studenti/{{studentId}}
+
+### Brisanje studenta - 204
+DELETE {{baseUrl}}/api/studenti/{{studentId}}
+
+### Provera studenta nakon brisanja - 404
+GET {{baseUrl}}/api/studenti/{{studentId}}
+
+### Prva stranica sa 5 studenata - 200
+GET {{baseUrl}}/api/studenti?page=0&size=5
+Accept: application/json
+
+### Druga stranica sa 5 studenata - 200
+GET {{baseUrl}}/api/studenti?page=1&size=5
+Accept: application/json
+
+### Dodavanje studenta sa negativnim stanjem racuna - 400
+POST {{baseUrl}}/api/studenti
+Content-Type: application/json
+
+{
+  "brojIndeksa": "35898/2026",
+  "ime": "Test",
+  "prezime": "Student358",
+  "stanjeRacuna": -500.00
+}
+
+### Dodavanje studenta bez imena - 400
+POST {{baseUrl}}/api/studenti
+Content-Type: application/json
+
+{
+  "brojIndeksa": "35898/2026",
+  "ime": "",
+  "prezime": "Student358",
+  "stanjeRacuna": 5000.00
+}
+
+### Dodavanje studenta sa postojecim brojem indeksa - 409
+POST {{baseUrl}}/api/studenti
+Content-Type: application/json
+
+{
+  "brojIndeksa": "358/2026",
+  "ime": "Test",
+  "prezime": "Student358",
+  "stanjeRacuna": 5000.00
+}
+
+### Prikaz nepostojeceg studenta - 404
+GET {{baseUrl}}/api/studenti/999
+
+### Prikaz studenta sa negativnim ID-em - 400
+GET {{baseUrl}}/api/studenti/-1
+
+### Neispravan tip identifikatora studenta - 400
+GET {{baseUrl}}/api/studenti/abc
+
+### Neispravni parametri stranicenja studenata - 400
+GET {{baseUrl}}/api/studenti?page=-1&size=0
+
+
+### ==================================================
+### 2. ISPITI
+### ==================================================
+
+### Prikaz svih ispita - 200
+GET {{baseUrl}}/api/ispiti
+
+### Prikaz ispita po ID-u - 200
+GET {{baseUrl}}/api/ispiti/1
+
+### Filtriranje ispita po roku - 200
+GET {{baseUrl}}/api/ispiti?rokId=1
+
+### Prva stranica ispita - 200
+GET {{baseUrl}}/api/ispiti?page=0&size=3
+
+### Druga stranica ispita - 200
+GET {{baseUrl}}/api/ispiti?page=1&size=3
+
+### Filtriranje po roku uz stranicenje - 200
+GET {{baseUrl}}/api/ispiti?rokId=1&page=0&size=3
+
+### Dodavanje novog ispita - 201
+POST {{baseUrl}}/api/ispiti
+Content-Type: application/json
+
+{
+  "naziv": "Test ispit - 358",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-01-25T10:00:00",
+  "ispitniRokId": 1
+}
+
+### Izmena ispita - 204
+PUT {{baseUrl}}/api/ispiti/{{ispitId}}
+Content-Type: application/json
+
+{
+  "naziv": "Izmenjen ispit - 358",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-01-26T12:00:00",
+  "ispitniRokId": 1
+}
+
+### Provera ispita nakon izmene - 200
+GET {{baseUrl}}/api/ispiti/{{ispitId}}
+
+### Brisanje ispita - 204
+DELETE {{baseUrl}}/api/ispiti/{{ispitId}}
+
+### Provera ispita nakon brisanja - 404
+GET {{baseUrl}}/api/ispiti/{{ispitId}}
+
+### Prikaz nepostojeceg ispita - 404
+GET {{baseUrl}}/api/ispiti/999
+
+### Prikaz ispita sa negativnim ID-em - 400
+GET {{baseUrl}}/api/ispiti/-1
+
+### Neispravni parametri stranicenja ispita - 400
+GET {{baseUrl}}/api/ispiti?page=-1&size=0
+
+### Filtriranje po nepostojecem roku - 400
+GET {{baseUrl}}/api/ispiti?rokId=999
+
+### Dodavanje ispita sa nepostojecim rokom - 400
+POST {{baseUrl}}/api/ispiti
+Content-Type: application/json
+
+{
+  "naziv": "Test ispit - 358",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-01-25T10:00:00",
+  "ispitniRokId": 999
+}
+
+### Dodavanje ispita izvan ispitnog roka - 400
+POST {{baseUrl}}/api/ispiti
+Content-Type: application/json
+
+{
+  "naziv": "Test ispit - 358",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-03-25T10:00:00",
+  "ispitniRokId": 1
+}
+
+### Dodavanje ispita bez naziva - 400
+POST {{baseUrl}}/api/ispiti
+Content-Type: application/json
+
+{
+  "naziv": "",
+  "nastavnik": "Test Nastavnik",
+  "datumVreme": "2027-01-25T10:00:00",
+  "ispitniRokId": 1
+}
+
+### Brisanje ispita kojem su dodeljene sale - 409
+DELETE {{baseUrl}}/api/ispiti/1
+
+
+### ==================================================
+### 3. PRIJAVE ISPITA
+### ==================================================
+
+### Ucitavanje studenta pre prijave - 200
+GET {{baseUrl}}/api/studenti/1
+
+### Prijava ispita - 201
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 1
+}
+
+### Prijava ispita sa nedovoljno sredstava - 409
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 5,
+  "ispitId": 1
+}
+
+### Prijava izvan dozvoljenog perioda - 409
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 8
+}
+
+### Prijava drugog studenta - 201
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 2,
+  "ispitId": 1
+}
+
+### Prijava treceg studenta - 201
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 3,
+  "ispitId": 1
+}
+
+### Lista prijavljenih pre rasporedjivanja - 200
+GET {{baseUrl}}/api/prijave/ispit/1
+
+### Rasporedjivanje studenata po salama - 204
+POST {{baseUrl}}/api/prijave/raspored/1
+
+### Lista prijavljenih nakon rasporedjivanja - 200
+GET {{baseUrl}}/api/prijave/ispit/1
+
+### Provera stanja racuna nakon prijave - 200
+GET {{baseUrl}}/api/studenti/1
+
+### Ponovljena prijava istog ispita - 409
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 1
+}
+
+### Prijava nepostojeceg studenta - 404
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 999,
+  "ispitId": 1
+}
+
+### Prijava nepostojeceg ispita - 404
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 999
+}
+
+### Prijava sa neispravnim ID-em - 400
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": -1,
+  "ispitId": 1
+}
+
+### Prijava bez identifikatora studenta - 400
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "ispitId": 1
+}
+
+### Prijava bez identifikatora ispita - 400
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1
+}
+
+### Lista prijavljenih za nepostojeci ispit - 404
+GET {{baseUrl}}/api/prijave/ispit/999
+
+### Rasporedjivanje za nepostojeci ispit - 404
+POST {{baseUrl}}/api/prijave/raspored/999
+
+### Odjava ispita - 204
+DELETE {{baseUrl}}/api/prijave/1/1
+
+### Provera stanja racuna nakon odjave - 200
+GET {{baseUrl}}/api/studenti/1
+
+### Ponovljena odjava ispita - 404
+DELETE {{baseUrl}}/api/prijave/1/1
+
+### Lista prijavljenih nakon odjave - 200
+GET {{baseUrl}}/api/prijave/ispit/1
+
+### Odjava drugog studenta - 204
+DELETE {{baseUrl}}/api/prijave/2/1
+
+### Odjava treceg studenta - 204
+DELETE {{baseUrl}}/api/prijave/3/1
+
+### Lista prijavljenih nakon svih odjava - 200
+GET {{baseUrl}}/api/prijave/ispit/1
+
+
+### ==================================================
+### 4. OBRADA GRESAKA I PROBLEM DETAIL
+### ==================================================
+
+### Neispravan JSON zahtev - 400
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId":
+}
+
+### Prazno telo zahteva - 400
+POST {{baseUrl}}/api/prijave
+Content-Type: application/json
+
+{}
+
+### Nedozvoljena HTTP metoda - 405
+PATCH {{baseUrl}}/api/studenti/1
+
+### Nepostojeca REST putanja - 404
+GET {{baseUrl}}/api/nepostojeca
+
+
+### ==================================================
+### 5. OPENAPI DOKUMENTACIJA
+### ==================================================
+
+### Prikaz OpenAPI specifikacije - 200
+GET {{baseUrl}}/v3/api-docs
+Accept: application/json

@@ -5,7 +5,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -144,15 +146,32 @@ public class GlobalExceptionHandler {
 
     // Obrada neocekivanih gresaka aplikacije.
     @ExceptionHandler(Exception.class)
-    public ProblemDetail obradiNeocekivanuGresku(
+    public ResponseEntity<ProblemDetail> obradiNeocekivanuGresku(
             Exception e) {
+
+        // Zadrzavanje HTTP statusa i zaglavlja Spring izuzetaka.
+        if (e instanceof ErrorResponse errorResponse) {
+
+            ProblemDetail problem = errorResponse.getBody();
+
+            problem.setProperty("poruka", problem.getDetail());
+
+            return ResponseEntity
+                    .status(errorResponse.getStatusCode())
+                    .headers(errorResponse.getHeaders())
+                    .body(problem);
+        }
 
         logger.error("Neocekivana greska aplikacije.", e);
 
-        return kreirajProblem(
+        ProblemDetail problem = kreirajProblem(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "Doslo je do interne greske servera."
         );
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(problem);
     }
 
     // Kreiranje jedinstvenog odgovora o gresci.
