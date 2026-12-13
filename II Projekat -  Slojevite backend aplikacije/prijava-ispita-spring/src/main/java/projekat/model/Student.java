@@ -25,8 +25,9 @@ public class Student {
             precision = 10, scale = 2)
     private BigDecimal stanjeRacuna;
 
+    @Version
     @Column(nullable = false)
-    private Long version = 0L;
+    private Long version;
 
     public Student() {
     }

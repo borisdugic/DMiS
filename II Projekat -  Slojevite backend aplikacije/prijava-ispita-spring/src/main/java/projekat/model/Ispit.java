@@ -34,8 +34,9 @@ public class Ispit {
     )
     private List<Sala> sale = new ArrayList<>();
 
+    @Version
     @Column(nullable = false)
-    private Long version = 0L;
+    private Long version;
 
     public Ispit() {
     }

@@ -45,16 +45,15 @@ public class PrijavaIspitaService {
 
         validirajId(studentId, ispitId);
 
-        // 1. Provera postojanja i zakljucavanje studenta.
-        Student student = studentRepository
-                .pronadjiPoIdSaZakljucavanjem(studentId)
+        // 1. Provera postojanja studenta.
+        Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Student nije pronadjen."
                 ));
 
-        // 2. Provera postojanja i zakljucavanje ispita.
+        // 2. Provera postojanja ispita uz optimisticko zakljucavanje.
         Ispit ispit = ispitRepository
-                .pronadjiPoIdSaZakljucavanjem(ispitId)
+                .pronadjiPoIdSaPovecanjemVerzije(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -167,16 +166,15 @@ public class PrijavaIspitaService {
 
         validirajId(studentId, ispitId);
 
-        // 1. Provera postojanja i zakljucavanje studenta.
-        Student student = studentRepository
-                .pronadjiPoIdSaZakljucavanjem(studentId)
+        // 1. Provera postojanja studenta.
+        Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Student nije pronadjen."
                 ));
 
-        // 2. Provera postojanja i zakljucavanje ispita.
+        // 2. Provera postojanja ispita uz optimisticko zakljucavanje.
         Ispit ispit = ispitRepository
-                .pronadjiPoIdSaZakljucavanjem(ispitId)
+                .pronadjiPoIdSaPovecanjemVerzije(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));
@@ -221,8 +219,8 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 2. Provera postojanja i zakljucavanje ispita.
-        ispitRepository.pronadjiPoIdSaZakljucavanjem(ispitId)
+        // 2. Provera postojanja ispita uz optimisticko zakljucavanje.
+        ispitRepository.pronadjiPoIdSaPovecanjemVerzije(ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Ispit nije pronadjen."
                 ));

@@ -21,4 +21,9 @@ public interface IspitRepository extends JpaRepository<Ispit, Long>, JpaSpecific
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM Ispit i WHERE i.id = :id")
     Optional<Ispit> pronadjiPoIdSaZakljucavanjem(@Param("id") Long id);
+
+    // Pronalazenje ispita uz optimisticko zakljucavanje i povecavanje verzije.
+    @Lock(LockModeType.OPTIMISTIC_FORCE_INCREMENT)
+    @Query("SELECT i FROM Ispit i WHERE i.id = :id")
+    Optional<Ispit> pronadjiPoIdSaPovecanjemVerzije(@Param("id") Long id);
 }

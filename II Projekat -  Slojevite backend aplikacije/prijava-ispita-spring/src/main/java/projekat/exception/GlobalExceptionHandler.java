@@ -1,8 +1,10 @@
 package projekat.exception;
 
+import jakarta.persistence.OptimisticLockException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -97,6 +99,20 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // Obrada konflikata optimistickog zakljucavanja.
+    @ExceptionHandler({
+            OptimisticLockingFailureException.class,
+            OptimisticLockException.class
+    })
+    public ProblemDetail obradiOptimistickiKonflikt(
+            Exception e) {
+
+        return kreirajProblem(
+                HttpStatus.CONFLICT,
+                "Verzija zapisa je promenjena. Pokusajte ponovo."
+        );
+    }
+
     // Obrada narusavanja ogranicenja baze podataka.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail obradiOgranicenjeBaze(
@@ -148,6 +164,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> obradiNeocekivanuGresku(
             Exception e) {
+
+        // Provera konflikta verzija unutar izuzetaka transakcije.
+        Throwable uzrok = e;
+
+        while (uzrok != null) {
+
+            if (uzrok instanceof OptimisticLockingFailureException
+                    || uzrok instanceof OptimisticLockException) {
+
+                return ResponseEntity
+                        .status(HttpStatus.CONFLICT)
+                        .body(obradiOptimistickiKonflikt(e));
+            }
+
+            uzrok = uzrok.getCause();
+        }
 
         // Zadrzavanje HTTP statusa i zaglavlja Spring izuzetaka.
         if (e instanceof ErrorResponse errorResponse) {
