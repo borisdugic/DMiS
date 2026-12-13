@@ -158,4 +158,50 @@ public class PrijavaIspitaService {
             );
         }
     }
+
+    // Odjavljivanje ispita i povracaj naknade.
+    @Transactional
+    public void odjaviIspit(Long studentId, Long ispitId) {
+
+        validirajId(studentId, ispitId);
+
+        // 1. Provera postojanja studenta.
+        Student student = studentRepository.findById(studentId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Student nije pronadjen."
+                ));
+
+        // 2. Provera postojanja ispita.
+        Ispit ispit = ispitRepository.findById(ispitId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Ispit nije pronadjen."
+                ));
+
+        // 3. Provera postojanja prijave ispita.
+        PrijavaIspita prijava = prijavaIspitaRepository
+                .findByStudent_IdAndIspit_Id(studentId, ispitId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Prijava ispita nije pronadjena."
+                ));
+
+        // 4. Provera roka za odjavljivanje ispita.
+        LocalDate krajnjiRokZaOdjavu = ispit.getDatumVreme()
+                .toLocalDate()
+                .minusDays(PoslovnaPravila.ROK_ZA_ODJAVU);
+
+        if (LocalDate.now().isAfter(krajnjiRokZaOdjavu)) {
+
+            throw new IllegalStateException(
+                    "Rok za odjavu ispita je istekao."
+            );
+        }
+
+        // 5. Povracaj naknade na racun studenta.
+        student.setStanjeRacuna(
+                student.getStanjeRacuna().add(prijava.getNaknada())
+        );
+
+        // 6. Brisanje prijave ispita.
+        prijavaIspitaRepository.delete(prijava);
+    }
 }
