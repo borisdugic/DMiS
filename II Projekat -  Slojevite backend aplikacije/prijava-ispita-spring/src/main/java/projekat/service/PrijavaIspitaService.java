@@ -204,4 +204,68 @@ public class PrijavaIspitaService {
         // 6. Brisanje prijave ispita.
         prijavaIspitaRepository.delete(prijava);
     }
+
+    // Rasporedjivanje prijavljenih studenata po salama.
+    @Transactional
+    public void rasporediStudente(Long ispitId) {
+
+        // 1. Validacija identifikatora ispita.
+        if (ispitId == null || ispitId <= 0) {
+
+            throw new IllegalArgumentException(
+                    "ID ispita mora biti pozitivan."
+            );
+        }
+
+        // 2. Provera postojanja ispita.
+        ispitRepository.findById(ispitId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Ispit nije pronadjen."
+                ));
+
+        // 3. Pronalazenje sala dodeljenih ispitu.
+        List<Sala> sale = salaRepository.pronadjiPoIspitu(ispitId);
+
+        if (sale.isEmpty()) {
+
+            throw new IllegalStateException(
+                    "Ispitu nisu dodeljene sale."
+            );
+        }
+
+        // 4. Pronalazenje prijava prema redosledu prijavljivanja.
+        List<PrijavaIspita> prijave = prijavaIspitaRepository
+                .findByIspit_IdOrderByDatumPrijaveAscIdAsc(ispitId);
+
+        // 5. Izracunavanje ukupnog kapaciteta ispita.
+        int ukupanKapacitet = 0;
+
+        for (Sala sala : sale) {
+            ukupanKapacitet += sala.getKapacitet();
+        }
+
+        // 6. Provera da li ima dovoljno mesta za sve studente.
+        if (prijave.size() > ukupanKapacitet) {
+
+            throw new IllegalStateException(
+                    "Broj prijava premasuje kapacitet ispita."
+            );
+        }
+
+        // 7. Rasporedjivanje studenata po salama.
+        int indeksPrijave = 0;
+
+        for (Sala sala : sale) {
+
+            for (int i = 0; i < sala.getKapacitet()
+                    && indeksPrijave < prijave.size(); i++) {
+
+                PrijavaIspita prijava = prijave.get(indeksPrijave);
+
+                prijava.setSala(sala);
+
+                indeksPrijave++;
+            }
+        }
+    }
 }
