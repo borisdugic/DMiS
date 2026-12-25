@@ -8,8 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import projekat.dogadjaj.IspitOdjavljenDogadjaj;
+import projekat.dogadjaj.KompenzacijaDogadjaj;
 import projekat.dogadjaj.ObjavljivacDogadjaja;
 import projekat.dto.PodaciZaPrijavuDTO;
+import projekat.dto.ZaduzenjeZahtevDTO;
 import projekat.klijenti.IspitKlijent;
 import projekat.klijenti.StudentKlijent;
 import projekat.model.PrijavaIspita;
@@ -47,7 +49,7 @@ public class PrijavaIspitaService {
         this.izdavacDogadjaja = izdavacDogadjaja;
     }
 
-    // Prijavljivanje ispita i naplata naknade.
+    // Prijavljivanje ispita uz primenu saga obrasca.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public PrijavaIspita prijaviIspit(
             Long studentId, Long ispitId) {
@@ -55,14 +57,14 @@ public class PrijavaIspitaService {
         // 1. Validacija identifikatora.
         validirajId(studentId, ispitId);
 
-        // 2. Provera postojanja studenta preko REST poziva.
+        // 2. Provera postojanja studenta.
         studentKlijent.pronadjiStudenta(studentId);
 
-        // 3. Preuzimanje podataka o ispitu preko REST poziva.
+        // 3. Preuzimanje podataka o ispitu.
         PodaciZaPrijavuDTO ispit =
                 ispitKlijent.pronadjiPodatkeZaPrijavu(ispitId);
 
-        // 4. Provera perioda prijavljivanja ispita.
+        // 4. Provera perioda prijavljivanja.
         LocalDate danas = LocalDate.now();
 
         if (danas.isBefore(ispit.pocetakPrijave())
@@ -77,7 +79,7 @@ public class PrijavaIspitaService {
         zakljucajResurs("STUDENT", studentId);
         zakljucajResurs("ISPIT", ispitId);
 
-        // 6. Provera da li je student vec prijavio ispit.
+        // 6. Provera dvostruke prijave.
         if (prijavaIspitaRepository
                 .findByStudentIdAndIspitId(studentId, ispitId)
                 .isPresent()) {
@@ -112,15 +114,38 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 9. Odredjivanje iznosa naknade.
+        // 9. Generisanje jedinstvenog identifikatora operacije.
+        String operacijaId = UUID.randomUUID().toString();
+
         BigDecimal naknada = PoslovnaPravila.NAKNADA;
 
-        // 10. Zaduzivanje studentskog racuna preko REST poziva.
-        studentKlijent.zaduziRacun(studentId, naknada);
+        // 10. Kreiranje zahteva za zaduzivanje racuna.
+        ZaduzenjeZahtevDTO zahtev = new ZaduzenjeZahtevDTO(
+                operacijaId,
+                ispitId,
+                naknada
+        );
 
-        // 11. Kreiranje prijave ispita.
+        // 11. Sinhrono zaduzivanje studentskog racuna.
+        studentKlijent.zaduziRacun(studentId, zahtev);
+
+        // 12. Priprema kompenzacije u slucaju neuspesne transakcije.
+        KompenzacijaDogadjaj kompenzacija =
+                new KompenzacijaDogadjaj(
+                        UUID.randomUUID(),
+                        operacijaId,
+                        studentId,
+                        ispitId,
+                        naknada,
+                        LocalDateTime.now()
+                );
+
+        izdavacDogadjaja.publishEvent(kompenzacija);
+
+        // 13. Kreiranje prijave ispita.
         PrijavaIspita prijava = new PrijavaIspita();
 
+        prijava.setOperacijaId(operacijaId);
         prijava.setStudentId(studentId);
         prijava.setIspitId(ispitId);
         prijava.setIspitniRokId(ispit.ispitniRokId());
@@ -128,18 +153,28 @@ public class PrijavaIspitaService {
         prijava.setDatumPrijave(LocalDateTime.now());
         prijava.setNaknada(naknada);
 
-        // 12. Cuvanje prijave ispita.
+        // 14. Cuvanje prijave ispita.
         return prijavaIspitaRepository.saveAndFlush(prijava);
     }
 
-    // Odjavljivanje ispita i priprema dogadjaja za povracaj naknade.
+    // Slanje kompenzacije nakon neuspesne lokalne transakcije.
+    @TransactionalEventListener(
+            phase = TransactionPhase.AFTER_ROLLBACK
+    )
+    public void izvrsiKompenzaciju(
+            KompenzacijaDogadjaj dogadjaj) {
+
+        objavljivacDogadjaja.objaviKompenzaciju(dogadjaj);
+    }
+
+    // Odjavljivanje ispita i priprema povracaja naknade.
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void odjaviIspit(Long studentId, Long ispitId) {
 
         // 1. Validacija identifikatora.
         validirajId(studentId, ispitId);
 
-        // 2. Preuzimanje podataka o ispitu preko REST poziva.
+        // 2. Preuzimanje podataka o ispitu.
         PodaciZaPrijavuDTO ispit =
                 ispitKlijent.pronadjiPodatkeZaPrijavu(ispitId);
 
@@ -147,19 +182,19 @@ public class PrijavaIspitaService {
         zakljucajResurs("STUDENT", studentId);
         zakljucajResurs("ISPIT", ispitId);
 
-        // 4. Pronalazenje postojece prijave ispita.
+        // 4. Pronalazenje postojece prijave.
         PrijavaIspita prijava = prijavaIspitaRepository
                 .findByStudentIdAndIspitId(studentId, ispitId)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Prijava ispita nije pronadjena."
                 ));
 
-        // 5. Odredjivanje krajnjeg roka za odjavu ispita.
+        // 5. Odredjivanje krajnjeg roka za odjavu.
         LocalDate krajnjiRokZaOdjavu = ispit.datumVreme()
                 .toLocalDate()
                 .minusDays(PoslovnaPravila.ROK_ZA_ODJAVU);
 
-        // 6. Provera da li je istekao rok za odjavu.
+        // 6. Provera roka za odjavu.
         if (LocalDate.now().isAfter(krajnjiRokZaOdjavu)) {
 
             throw new IllegalStateException(
@@ -167,10 +202,19 @@ public class PrijavaIspitaService {
             );
         }
 
-        // 7. Kreiranje dogadjaja odjave ispita.
+        // 7. Provera postojanja identifikatora zaduzenja.
+        if (prijava.getOperacijaId() == null) {
+
+            throw new IllegalStateException(
+                    "Prijava nema evidentiranu operaciju zaduzenja."
+            );
+        }
+
+        // 8. Kreiranje dogadjaja odjave ispita.
         IspitOdjavljenDogadjaj dogadjaj =
                 new IspitOdjavljenDogadjaj(
                         UUID.randomUUID(),
+                        prijava.getOperacijaId(),
                         prijava.getId(),
                         prijava.getStudentId(),
                         prijava.getIspitId(),
@@ -179,15 +223,17 @@ public class PrijavaIspitaService {
                         LocalDateTime.now()
                 );
 
-        // 8. Brisanje prijave ispita.
+        // 9. Brisanje prijave ispita.
         prijavaIspitaRepository.delete(prijava);
 
-        // 9. Registrovanje dogadjaja za slanje nakon transakcije.
+        // 10. Registrovanje dogadjaja odjave.
         izdavacDogadjaja.publishEvent(dogadjaj);
     }
 
-    // Slanje RabbitMQ poruke nakon uspesne potvrde transakcije.
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    // Slanje dogadjaja odjave nakon uspesne transakcije.
+    @TransactionalEventListener(
+            phase = TransactionPhase.AFTER_COMMIT
+    )
     public void posaljiDogadjajOdjave(
             IspitOdjavljenDogadjaj dogadjaj) {
 
@@ -205,7 +251,7 @@ public class PrijavaIspitaService {
                 ON DUPLICATE KEY UPDATE resurs_id = resurs_id
                 """, tipResursa, resursId);
 
-        // Pesimisticko zakljucavanje reda do zavrsetka transakcije.
+        // Pesimisticko zakljucavanje reda.
         jdbcTemplate.queryForObject("""
                 SELECT resurs_id
                 FROM zakljucavanje_resursa
@@ -219,12 +265,14 @@ public class PrijavaIspitaService {
     private void validirajId(Long studentId, Long ispitId) {
 
         if (studentId == null || studentId <= 0) {
+
             throw new IllegalArgumentException(
                     "ID studenta mora biti pozitivan."
             );
         }
 
         if (ispitId == null || ispitId <= 0) {
+
             throw new IllegalArgumentException(
                     "ID ispita mora biti pozitivan."
             );

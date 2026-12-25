@@ -32,25 +32,35 @@ public class PotrosacDogadjaja {
         MDC.put("correlationId", correlationId);
 
         try {
-            racunService.vratiNaknadu(
-                    dogadjaj.studentId(),
-                    dogadjaj.naknada()
+
+            boolean vraceno = racunService.vratiNaknadu(
+                    dogadjaj.operacijaId()
             );
 
-            log.info(
-                    "[358] [{}] Vracena naknada studentu {} nakon odjave ispita {}. Iznos: {}",
-                    correlationId,
-                    dogadjaj.studentId(),
-                    dogadjaj.ispitId(),
-                    dogadjaj.naknada()
-            );
+            if (vraceno) {
+
+                log.info(
+                        "[358] [{}] Vracena naknada studentu {}. Operacija: {}",
+                        correlationId,
+                        dogadjaj.studentId(),
+                        dogadjaj.operacijaId()
+                );
+
+            } else {
+
+                log.info(
+                        "[358] [{}] Naknada je vec vracena. Operacija: {}",
+                        correlationId,
+                        dogadjaj.operacijaId()
+                );
+            }
 
         } finally {
             MDC.remove("correlationId");
         }
     }
 
-    // Obrada dogadjaja za kompenzaciju neuspesne prijave.
+    // Obrada dogadjaja kompenzacije neuspesne prijave.
     @RabbitHandler
     public void obradiKompenzaciju(
             KompenzacijaDogadjaj dogadjaj,
@@ -59,18 +69,28 @@ public class PotrosacDogadjaja {
         MDC.put("correlationId", correlationId);
 
         try {
-            racunService.vratiNaknadu(
-                    dogadjaj.studentId(),
-                    dogadjaj.naknada()
+
+            boolean vraceno = racunService.vratiNaknadu(
+                    dogadjaj.operacijaId()
             );
 
-            log.info(
-                    "[358] [{}] Izvrsena kompenzacija za studenta {} i ispit {}. Iznos: {}",
-                    correlationId,
-                    dogadjaj.studentId(),
-                    dogadjaj.ispitId(),
-                    dogadjaj.naknada()
-            );
+            if (vraceno) {
+
+                log.info(
+                        "[358] [{}] Izvrsena saga kompenzacija za studenta {}. Operacija: {}",
+                        correlationId,
+                        dogadjaj.studentId(),
+                        dogadjaj.operacijaId()
+                );
+
+            } else {
+
+                log.info(
+                        "[358] [{}] Kompenzacija je vec izvrsena. Operacija: {}",
+                        correlationId,
+                        dogadjaj.operacijaId()
+                );
+            }
 
         } finally {
             MDC.remove("correlationId");

@@ -17,6 +17,10 @@ public class PrijavaIspita {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Identifikator operacije za povezivanje prijave i naplate.
+    @Column(name = "operacija_id", unique = true, length = 36)
+    private String operacijaId;
+
     // Identifikator studenta iz student-service mikroservisa.
     @Column(name = "student_id", nullable = false)
     private Long studentId;
@@ -53,6 +57,14 @@ public class PrijavaIspita {
         this.salaId = salaId;
         this.datumPrijave = datumPrijave;
         this.naknada = naknada;
+    }
+
+    public String getOperacijaId() {
+        return operacijaId;
+    }
+
+    public void setOperacijaId(String operacijaId) {
+        this.operacijaId = operacijaId;
     }
 
     public Long getId() {

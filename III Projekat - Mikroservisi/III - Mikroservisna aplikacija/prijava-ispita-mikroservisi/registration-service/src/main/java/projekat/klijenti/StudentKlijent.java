@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import projekat.dto.StudentOdgovorDTO;
+import projekat.dto.ZaduzenjeZahtevDTO;
 
-import java.math.BigDecimal;
 import java.util.NoSuchElementException;
 
 @Component
@@ -45,16 +45,16 @@ public class StudentKlijent {
         }
     }
 
-    // Zaduzivanje studentskog racuna uz Circuit Breaker zastitu.
+    // Slanje zahteva za zaduzivanje studentskog racuna.
     public StudentOdgovorDTO zaduziRacun(
-            Long studentId, BigDecimal iznos) {
+            Long studentId, ZaduzenjeZahtevDTO zahtev) {
 
         try {
             return studentCircuitBreaker.executeSupplier(() ->
                     studentRestClient.post()
                             .uri("/interno/racuni/{studentId}/zaduzenje",
                                     studentId)
-                            .body(iznos)
+                            .body(zahtev)
                             .retrieve()
                             .body(StudentOdgovorDTO.class)
             );
@@ -68,7 +68,7 @@ public class StudentKlijent {
         } catch (HttpClientErrorException.Conflict e) {
 
             throw new IllegalStateException(
-                    "Student nema dovoljno sredstava na racunu."
+                    "Zaduzenje nije moguce. Proverite stanje racuna i operaciju."
             );
         }
     }

@@ -7,6 +7,7 @@ import java.util.UUID;
 // Dogadjaj koji nastaje nakon uspesne odjave ispita.
 public record IspitOdjavljenDogadjaj(
         UUID dogadjajId,
+        String operacijaId,
         Long prijavaId,
         Long studentId,
         Long ispitId,

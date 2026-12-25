@@ -2,13 +2,13 @@ package projekat.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import projekat.dto.StudentOdgovorDTO;
+import projekat.dto.ZaduzenjeZahtevDTO;
 import projekat.mapper.StudentMapper;
 import projekat.model.Student;
 import projekat.service.RacunService;
-
-import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/interno/racuni")
@@ -24,18 +24,18 @@ public class RacunController {
         this.racunService = racunService;
     }
 
-    // Zaduzivanje studentskog racuna za prijavu ispita.
+    // Zaduzivanje studentskog racuna i evidentiranje operacije.
     @Operation(
             summary = "Zaduzivanje studentskog racuna",
-            description = "Umanjenje stanja racuna za iznos naknade."
+            description = "Naplata naknade uz evidentiranje operacije."
     )
     @PostMapping("/{studentId}/zaduzenje")
     public StudentOdgovorDTO zaduziRacun(
             @PathVariable Long studentId,
-            @RequestBody BigDecimal iznos) {
+            @Valid @RequestBody ZaduzenjeZahtevDTO zahtev) {
 
         Student student = racunService.zaduziRacun(
-                studentId, iznos
+                studentId, zahtev
         );
 
         return StudentMapper.uOdgovorDTO(student);
