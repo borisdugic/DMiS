@@ -1,4 +1,7 @@
 spring:
+  application:
+    name: student-service
+
   # Konfiguracija RabbitMQ konekcije
   rabbitmq:
     host: localhost
@@ -6,24 +9,37 @@ spring:
     username: guest
     password: guest
 
+    # Konfiguracija obrade primljenih poruka
+    listener:
+      simple:
+        default-requeue-rejected: false
 
-  application:
-    name: student-service
+        # Automatski ponovni pokusaji obrade poruke
+        retry:
+          enabled: true
+          initial-interval: 1000ms
+          max-attempts: 3
+          multiplier: 2
+          max-interval: 10000ms
 
+  # Konfiguracija baze podataka
   datasource:
     url: jdbc:mariadb://localhost:3306/student_358
     username: root
     password: ""
     driver-class-name: org.mariadb.jdbc.Driver
 
+  # Konfiguracija Hibernate-a
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
 
+# Port mikroservisa
 server:
   port: 8081
 
+# Konfiguracija Swagger dokumentacije
 springdoc:
   api-docs:
     path: /v3/api-docs
