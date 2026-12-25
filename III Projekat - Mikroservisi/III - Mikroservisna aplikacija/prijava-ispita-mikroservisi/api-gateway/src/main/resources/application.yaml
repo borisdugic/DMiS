@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+
+            # Usmeravanje zahteva prema servisu za studente
+            - id: student-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/studenti/**
+
+            # Usmeravanje zahteva prema servisu za prijave
+            - id: registration-service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/prijave/**
+
+            # Usmeravanje zahteva prema servisu za ispite
+            - id: exam-service
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/ispiti/**,/api/rokovi/**,/api/sale/**
+
+server:
+  port: 8080
