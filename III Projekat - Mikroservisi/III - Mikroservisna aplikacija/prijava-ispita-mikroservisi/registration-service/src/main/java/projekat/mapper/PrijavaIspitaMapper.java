@@ -2,6 +2,7 @@ package projekat.mapper;
 
 import projekat.dto.PrijavaIspitaOdgovorDTO;
 import projekat.dto.PrijavljeniStudentDTO;
+import projekat.dto.StudentOdgovorDTO;
 import projekat.model.PrijavaIspita;
 
 public final class PrijavaIspitaMapper {
@@ -13,17 +14,11 @@ public final class PrijavaIspitaMapper {
     public static PrijavaIspitaOdgovorDTO uOdgovorDTO(
             PrijavaIspita prijava) {
 
-        Long salaId = null;
-
-        if (prijava.getSala() != null) {
-            salaId = prijava.getSala().getId();
-        }
-
         return new PrijavaIspitaOdgovorDTO(
                 prijava.getId(),
-                prijava.getStudent().getId(),
-                prijava.getIspit().getId(),
-                salaId,
+                prijava.getStudentId(),
+                prijava.getIspitId(),
+                prijava.getSalaId(),
                 prijava.getDatumPrijave(),
                 prijava.getNaknada()
         );
@@ -31,18 +26,14 @@ public final class PrijavaIspitaMapper {
 
     // Mapiranje prijave ispita u DTO prijavljenog studenta.
     public static PrijavljeniStudentDTO uPrijavljeniStudentDTO(
-            PrijavaIspita prijava) {
-
-        String nazivSale = null;
-
-        if (prijava.getSala() != null) {
-            nazivSale = prijava.getSala().getNaziv();
-        }
+            PrijavaIspita prijava,
+            StudentOdgovorDTO student,
+            String nazivSale) {
 
         return new PrijavljeniStudentDTO(
-                prijava.getStudent().getBrojIndeksa(),
-                prijava.getStudent().getIme(),
-                prijava.getStudent().getPrezime(),
+                student.getBrojIndeksa(),
+                student.getIme(),
+                student.getPrezime(),
                 prijava.getDatumPrijave(),
                 nazivSale
         );

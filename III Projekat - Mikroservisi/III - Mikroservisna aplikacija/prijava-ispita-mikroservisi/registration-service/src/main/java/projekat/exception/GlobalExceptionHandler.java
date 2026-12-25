@@ -1,5 +1,6 @@
 package projekat.exception;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import jakarta.persistence.OptimisticLockException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
@@ -171,6 +174,37 @@ public class GlobalExceptionHandler {
         return kreirajProblem(
                 HttpStatus.CONFLICT,
                 "Naruseno je ogranicenje baze podataka."
+        );
+    }
+
+    // Obrada nedostupnosti mikroservisa i isteka vremena cekanja.
+    @ExceptionHandler({
+            ResourceAccessException.class,
+            HttpServerErrorException.class
+    })
+    public ProblemDetail obradiNedostupanServis(Exception e) {
+
+        logger.warn("[358] Mikroservis nije dostupan.", e);
+
+        return kreirajProblem(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Zahtevani mikroservis trenutno nije dostupan."
+        );
+    }
+
+    // Obrada zahteva kada je Circuit Breaker otvoren.
+    @ExceptionHandler(CallNotPermittedException.class)
+    public ProblemDetail obradiOtvorenCircuitBreaker(
+            CallNotPermittedException e) {
+
+        logger.warn(
+                "[358] Circuit Breaker je otvoren za servis: {}",
+                e.getCausingCircuitBreakerName()
+        );
+
+        return kreirajProblem(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Mikroservis je privremeno nedostupan. Pokusajte kasnije."
         );
     }
 

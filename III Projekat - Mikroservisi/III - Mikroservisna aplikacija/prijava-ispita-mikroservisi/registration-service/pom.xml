@@ -12,6 +12,12 @@
     <artifactId>registration-service</artifactId>
 
     <dependencies>
+        <!-- Circuit Breaker za zastitu REST komunikacije -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-circuitbreaker</artifactId>
+            <version>2.3.0</version>
+        </dependency>
 
         <!-- REST servis i JSON podrska -->
         <dependency>

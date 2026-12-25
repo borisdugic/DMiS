@@ -1,5 +1,6 @@
 package projekat.klijenti;
 
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -13,21 +14,28 @@ import java.util.NoSuchElementException;
 public class StudentKlijent {
 
     private final RestClient studentRestClient;
+    private final CircuitBreaker studentCircuitBreaker;
 
     public StudentKlijent(
-            @Qualifier("studentRestClient") RestClient studentRestClient) {
+            @Qualifier("studentRestClient")
+            RestClient studentRestClient,
+            @Qualifier("studentCircuitBreaker")
+            CircuitBreaker studentCircuitBreaker) {
 
         this.studentRestClient = studentRestClient;
+        this.studentCircuitBreaker = studentCircuitBreaker;
     }
 
-    // Preuzimanje podataka o studentu iz student-service mikroservisa.
+    // Preuzimanje podataka o studentu uz Circuit Breaker zastitu.
     public StudentOdgovorDTO pronadjiStudenta(Long studentId) {
 
         try {
-            return studentRestClient.get()
-                    .uri("/api/studenti/{id}", studentId)
-                    .retrieve()
-                    .body(StudentOdgovorDTO.class);
+            return studentCircuitBreaker.executeSupplier(() ->
+                    studentRestClient.get()
+                            .uri("/api/studenti/{id}", studentId)
+                            .retrieve()
+                            .body(StudentOdgovorDTO.class)
+            );
 
         } catch (HttpClientErrorException.NotFound e) {
 
@@ -37,16 +45,19 @@ public class StudentKlijent {
         }
     }
 
-    // Slanje zahteva za zaduzivanje studentskog racuna.
+    // Zaduzivanje studentskog racuna uz Circuit Breaker zastitu.
     public StudentOdgovorDTO zaduziRacun(
             Long studentId, BigDecimal iznos) {
 
         try {
-            return studentRestClient.post()
-                    .uri("/interno/racuni/{studentId}/zaduzenje", studentId)
-                    .body(iznos)
-                    .retrieve()
-                    .body(StudentOdgovorDTO.class);
+            return studentCircuitBreaker.executeSupplier(() ->
+                    studentRestClient.post()
+                            .uri("/interno/racuni/{studentId}/zaduzenje",
+                                    studentId)
+                            .body(iznos)
+                            .retrieve()
+                            .body(StudentOdgovorDTO.class)
+            );
 
         } catch (HttpClientErrorException.NotFound e) {
 
