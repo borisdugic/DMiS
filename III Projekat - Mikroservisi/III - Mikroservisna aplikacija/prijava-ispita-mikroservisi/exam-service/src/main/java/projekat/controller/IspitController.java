@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import projekat.dto.IspitOdgovorDTO;
 import projekat.dto.IspitZahtevDTO;
+import projekat.dto.PodaciZaPrijavuDTO;
 import projekat.mapper.IspitMapper;
 import projekat.model.Ispit;
 import projekat.service.IspitService;
@@ -64,6 +65,18 @@ public class IspitController {
         }
 
         return IspitMapper.uOdgovorDTO(ispit);
+    }
+
+    // Pronalazenje podataka potrebnih za prijavu ispita.
+    @Operation(
+            summary = "Podaci za prijavu ispita",
+            description = "Prikaz ispita, ispitnog roka, sala i ukupnog kapaciteta."
+    )
+    @GetMapping("/{id}/podaci-za-prijavu")
+    public PodaciZaPrijavuDTO pronadjiPodatkeZaPrijavu(
+            @PathVariable Long id) {
+
+        return ispitService.pronadjiPodatkeZaPrijavu(id);
     }
 
     // Dodavanje novog ispita.

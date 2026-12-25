@@ -21,3 +21,8 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Adrese mikroservisa za sinhronu komunikaciju
+servisi:
+  student: http://localhost:8081
+  ispit: http://localhost:8083

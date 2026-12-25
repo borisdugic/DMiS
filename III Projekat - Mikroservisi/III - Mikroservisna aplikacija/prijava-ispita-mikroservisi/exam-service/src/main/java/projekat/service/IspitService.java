@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import projekat.dto.PodaciZaPrijavuDTO;
 import projekat.model.Ispit;
 import projekat.model.IspitniRok;
 import projekat.repository.IspitRepository;
@@ -13,6 +14,7 @@ import projekat.specification.IspitSpecification;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class IspitService {
@@ -35,6 +37,50 @@ public class IspitService {
         validirajId(id);
 
         return ispitRepository.findById(id).orElse(null);
+    }
+
+    // Pronalazenje podataka potrebnih za prijavu ispita.
+    @Transactional(readOnly = true)
+    public PodaciZaPrijavuDTO pronadjiPodatkeZaPrijavu(Long id) {
+
+        // Provera identifikatora ispita.
+        validirajId(id);
+
+        // Pronalazenje ispita.
+        Ispit ispit = ispitRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Ispit nije pronadjen."
+                ));
+
+        // Pronalazenje ispitnog roka.
+        IspitniRok rok = ispit.getIspitniRok();
+
+        // Pretvaranje sala u DTO objekte.
+        List<PodaciZaPrijavuDTO.SalaDTO> sale = ispit.getSale()
+                .stream()
+                .map(sala -> new PodaciZaPrijavuDTO.SalaDTO(
+                        sala.getId(),
+                        sala.getNaziv(),
+                        sala.getKapacitet()
+                ))
+                .toList();
+
+        // Izracunavanje ukupnog kapaciteta svih sala.
+        int ukupanKapacitet = sale.stream()
+                .mapToInt(PodaciZaPrijavuDTO.SalaDTO::kapacitet)
+                .sum();
+
+        // Vracanje podataka potrebnih za prijavu ispita.
+        return new PodaciZaPrijavuDTO(
+                ispit.getId(),
+                ispit.getNaziv(),
+                rok.getId(),
+                rok.getPocetakPrijave(),
+                rok.getKrajPrijave(),
+                ispit.getDatumVreme(),
+                sale,
+                ukupanKapacitet
+        );
     }
 
     // Pronalazenje ispita uz filtriranje i stranicenje.
@@ -70,10 +116,10 @@ public class IspitService {
                 ispit.getIspitniRok().getId()
         );
 
+        ispit.setIspitniRok(rok);
         validirajDatumIspita(ispit, rok);
 
         ispit.setId(null);
-        ispit.setIspitniRok(rok);
 
         return ispitRepository.save(ispit).getId();
     }

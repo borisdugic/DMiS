@@ -404,3 +404,13 @@ Content-Type: application/json
   "studentId": 7,
   "ispitId": 1
 }
+
+###TRECI PROJEKAT
+###NOVO
+### Pronalazenje podataka za prijavu ispita sa jednom salom
+GET http://localhost:8080/api/ispiti/1/podaci-za-prijavu
+Accept: application/json
+
+### Pronalazenje podataka za prijavu ispita sa dve sale
+GET http://localhost:8080/api/ispiti/2/podaci-za-prijavu
+Accept: application/json
