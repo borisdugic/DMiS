@@ -1,9 +1,14 @@
 package projekat.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+import projekat.dogadjaj.IspitOdjavljenDogadjaj;
+import projekat.dogadjaj.ObjavljivacDogadjaja;
 import projekat.dto.PodaciZaPrijavuDTO;
 import projekat.klijenti.IspitKlijent;
 import projekat.klijenti.StudentKlijent;
@@ -13,6 +18,8 @@ import projekat.repository.PrijavaIspitaRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.NoSuchElementException;
+import java.util.UUID;
 
 @Service
 public class PrijavaIspitaService {
@@ -21,17 +28,23 @@ public class PrijavaIspitaService {
     private final StudentKlijent studentKlijent;
     private final IspitKlijent ispitKlijent;
     private final JdbcTemplate jdbcTemplate;
+    private final ObjavljivacDogadjaja objavljivacDogadjaja;
+    private final ApplicationEventPublisher izdavacDogadjaja;
 
     public PrijavaIspitaService(
             PrijavaIspitaRepository prijavaIspitaRepository,
             StudentKlijent studentKlijent,
             IspitKlijent ispitKlijent,
-            JdbcTemplate jdbcTemplate) {
+            JdbcTemplate jdbcTemplate,
+            ObjavljivacDogadjaja objavljivacDogadjaja,
+            ApplicationEventPublisher izdavacDogadjaja) {
 
         this.prijavaIspitaRepository = prijavaIspitaRepository;
         this.studentKlijent = studentKlijent;
         this.ispitKlijent = ispitKlijent;
         this.jdbcTemplate = jdbcTemplate;
+        this.objavljivacDogadjaja = objavljivacDogadjaja;
+        this.izdavacDogadjaja = izdavacDogadjaja;
     }
 
     // Prijavljivanje ispita i naplata naknade.
@@ -119,6 +132,68 @@ public class PrijavaIspitaService {
         return prijavaIspitaRepository.saveAndFlush(prijava);
     }
 
+    // Odjavljivanje ispita i priprema dogadjaja za povracaj naknade.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void odjaviIspit(Long studentId, Long ispitId) {
+
+        // 1. Validacija identifikatora.
+        validirajId(studentId, ispitId);
+
+        // 2. Preuzimanje podataka o ispitu preko REST poziva.
+        PodaciZaPrijavuDTO ispit =
+                ispitKlijent.pronadjiPodatkeZaPrijavu(ispitId);
+
+        // 3. Zakljucavanje studenta i ispita.
+        zakljucajResurs("STUDENT", studentId);
+        zakljucajResurs("ISPIT", ispitId);
+
+        // 4. Pronalazenje postojece prijave ispita.
+        PrijavaIspita prijava = prijavaIspitaRepository
+                .findByStudentIdAndIspitId(studentId, ispitId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Prijava ispita nije pronadjena."
+                ));
+
+        // 5. Odredjivanje krajnjeg roka za odjavu ispita.
+        LocalDate krajnjiRokZaOdjavu = ispit.datumVreme()
+                .toLocalDate()
+                .minusDays(PoslovnaPravila.ROK_ZA_ODJAVU);
+
+        // 6. Provera da li je istekao rok za odjavu.
+        if (LocalDate.now().isAfter(krajnjiRokZaOdjavu)) {
+
+            throw new IllegalStateException(
+                    "Rok za odjavu ispita je istekao."
+            );
+        }
+
+        // 7. Kreiranje dogadjaja odjave ispita.
+        IspitOdjavljenDogadjaj dogadjaj =
+                new IspitOdjavljenDogadjaj(
+                        UUID.randomUUID(),
+                        prijava.getId(),
+                        prijava.getStudentId(),
+                        prijava.getIspitId(),
+                        prijava.getSalaId(),
+                        prijava.getNaknada(),
+                        LocalDateTime.now()
+                );
+
+        // 8. Brisanje prijave ispita.
+        prijavaIspitaRepository.delete(prijava);
+
+        // 9. Registrovanje dogadjaja za slanje nakon transakcije.
+        izdavacDogadjaja.publishEvent(dogadjaj);
+    }
+
+    // Slanje RabbitMQ poruke nakon uspesne potvrde transakcije.
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void posaljiDogadjajOdjave(
+            IspitOdjavljenDogadjaj dogadjaj) {
+
+        objavljivacDogadjaja.objaviOdjavu(dogadjaj);
+    }
+
     // Zakljucavanje resursa radi zastite od konkurentnog pristupa.
     private void zakljucajResurs(String tipResursa, Long resursId) {
 
@@ -144,14 +219,12 @@ public class PrijavaIspitaService {
     private void validirajId(Long studentId, Long ispitId) {
 
         if (studentId == null || studentId <= 0) {
-
             throw new IllegalArgumentException(
                     "ID studenta mora biti pozitivan."
             );
         }
 
         if (ispitId == null || ispitId <= 0) {
-
             throw new IllegalArgumentException(
                     "ID ispita mora biti pozitivan."
             );

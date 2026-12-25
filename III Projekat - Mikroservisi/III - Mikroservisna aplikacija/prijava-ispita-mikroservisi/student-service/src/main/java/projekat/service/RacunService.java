@@ -60,4 +60,40 @@ public class RacunService {
 
         return studentRepository.save(student);
     }
+
+    // Povracaj naknade na studentski racun.
+    @Transactional
+    public void vratiNaknadu(Long studentId, BigDecimal iznos) {
+
+        // Provera identifikatora studenta.
+        if (studentId == null || studentId <= 0) {
+            throw new IllegalArgumentException(
+                    "ID studenta mora biti pozitivan."
+            );
+        }
+
+        // Provera ispravnosti iznosa povracaja.
+        if (iznos == null
+                || iznos.compareTo(BigDecimal.ZERO) <= 0
+                || iznos.stripTrailingZeros().scale() > 2) {
+
+            throw new IllegalArgumentException(
+                    "Iznos povracaja mora biti pozitivan i imati najvise dve decimale."
+            );
+        }
+
+        // Pronalazenje studenta uz pesimisticko zakljucavanje.
+        Student student = studentRepository
+                .pronadjiPoIdSaZakljucavanjem(studentId)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Student nije pronadjen."
+                ));
+
+        // Uvecanje stanja studentskog racuna.
+        student.setStanjeRacuna(
+                student.getStanjeRacuna().add(iznos)
+        );
+
+        studentRepository.save(student);
+    }
 }

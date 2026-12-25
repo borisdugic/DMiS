@@ -105,6 +105,6 @@ public class RabbitMQKonfiguracija {
     // Pretvaranje Java objekata u JSON poruke i obrnuto.
     @Bean
     public Jackson2JsonMessageConverter konverterPoruka() {
-        return new Jackson2JsonMessageConverter();
+        return new Jackson2JsonMessageConverter("projekat.dogadjaj");
     }
 }

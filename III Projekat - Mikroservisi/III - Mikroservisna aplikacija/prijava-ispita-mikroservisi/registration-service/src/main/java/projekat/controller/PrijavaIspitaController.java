@@ -46,4 +46,20 @@ public class PrijavaIspitaController {
                 .status(HttpStatus.CREATED)
                 .body(PrijavaIspitaMapper.uOdgovorDTO(prijava));
     }
+
+    // Odjavljivanje ispita i asinhroni povracaj naknade.
+    @Operation(
+            summary = "Odjavljivanje ispita",
+            description = "Odjava ispita uz asinhroni povracaj naknade "
+                    + "i azuriranje rasporeda putem RabbitMQ-a."
+    )
+    @DeleteMapping("/{studentId}/{ispitId}")
+    public ResponseEntity<Void> odjaviIspit(
+            @PathVariable Long studentId,
+            @PathVariable Long ispitId) {
+
+        prijavaIspitaService.odjaviIspit(studentId, ispitId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

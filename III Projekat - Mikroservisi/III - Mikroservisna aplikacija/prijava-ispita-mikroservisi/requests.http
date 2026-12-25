@@ -46,3 +46,14 @@ Content-Type: application/json
   "studentId": 1,
   "ispitId": 1
 }
+
+### Provera stanja racuna pre odjave ispita
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
+
+### Odjava ispita i asinhroni povracaj naknade
+DELETE http://localhost:8080/api/prijave/1/1
+
+### Provera stanja racuna nakon odjave ispita
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
