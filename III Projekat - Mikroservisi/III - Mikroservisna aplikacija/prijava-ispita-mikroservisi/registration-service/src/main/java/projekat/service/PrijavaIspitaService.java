@@ -11,15 +11,23 @@ import projekat.dogadjaj.IspitOdjavljenDogadjaj;
 import projekat.dogadjaj.KompenzacijaDogadjaj;
 import projekat.dogadjaj.ObjavljivacDogadjaja;
 import projekat.dto.PodaciZaPrijavuDTO;
+import projekat.dto.PrijavaZaRasporedDTO;
+import projekat.dto.PrijavljeniStudentDTO;
+import projekat.dto.StudentOdgovorDTO;
 import projekat.dto.ZaduzenjeZahtevDTO;
 import projekat.klijenti.IspitKlijent;
 import projekat.klijenti.StudentKlijent;
+import projekat.mapper.PrijavaIspitaMapper;
 import projekat.model.PrijavaIspita;
 import projekat.repository.PrijavaIspitaRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -240,6 +248,98 @@ public class PrijavaIspitaService {
         objavljivacDogadjaja.objaviOdjavu(dogadjaj);
     }
 
+    // Rasporedjivanje prijavljenih studenata po salama.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void rasporediStudente(Long ispitId) {
+
+        // 1. Validacija identifikatora ispita.
+        validirajIspitId(ispitId);
+
+        // 2. Provera postojanja ispita.
+        ispitKlijent.pronadjiPodatkeZaPrijavu(ispitId);
+
+        // 3. Zakljucavanje ispita tokom rasporedjivanja.
+        zakljucajResurs("ISPIT", ispitId);
+
+        // 4. Pronalazenje prijava prema redosledu prijavljivanja.
+        List<PrijavaIspita> prijave = prijavaIspitaRepository
+                .findByIspitIdOrderByDatumPrijaveAscIdAsc(ispitId);
+
+        // 5. Pretvaranje prijava u DTO objekte.
+        List<PrijavaZaRasporedDTO> podaciZaRaspored =
+                prijave.stream()
+                        .map(prijava -> new PrijavaZaRasporedDTO(
+                                prijava.getId(),
+                                prijava.getStudentId()
+                        ))
+                        .toList();
+
+        // 6. Slanje prijava mikroservisu za ispite.
+        ispitKlijent.rasporediStudente(
+                ispitId, podaciZaRaspored
+        );
+    }
+
+    // Pronalazenje liste prijavljenih studenata za nastavnika.
+    @Transactional(readOnly = true)
+    public List<PrijavljeniStudentDTO> pronadjiPrijavljeneStudente(
+            Long ispitId) {
+
+        // 1. Validacija identifikatora ispita.
+        validirajIspitId(ispitId);
+
+        // 2. Provera postojanja ispita.
+        ispitKlijent.pronadjiPodatkeZaPrijavu(ispitId);
+
+        // 3. Pronalazenje svih prijava za odredjeni ispit.
+        List<PrijavaIspita> prijave =
+                prijavaIspitaRepository.findByIspitId(ispitId);
+
+        // 4. Preuzimanje naziva dodeljenih sala.
+        Map<Long, String> naziviSala =
+                ispitKlijent.pronadjiNaziveSala(ispitId);
+
+        // 5. Kreiranje liste prijavljenih studenata.
+        List<PrijavljeniStudentDTO> rezultat = new ArrayList<>();
+
+        for (PrijavaIspita prijava : prijave) {
+
+            // Preuzimanje podataka o studentu.
+            StudentOdgovorDTO student = studentKlijent
+                    .pronadjiStudenta(prijava.getStudentId());
+
+            // Pronalazenje naziva sale prema prijavi.
+            String nazivSale = naziviSala.get(prijava.getId());
+
+            // Mapiranje podataka u DTO objekat.
+            PrijavljeniStudentDTO prijavljeniStudent =
+                    PrijavaIspitaMapper.uPrijavljeniStudentDTO(
+                            prijava,
+                            student,
+                            nazivSale
+                    );
+
+            rezultat.add(prijavljeniStudent);
+        }
+
+        // 6. Sortiranje prema prezimenu, imenu i broju indeksa.
+        rezultat.sort(
+                Comparator.comparing(
+                                PrijavljeniStudentDTO::getPrezime,
+                                String.CASE_INSENSITIVE_ORDER
+                        )
+                        .thenComparing(
+                                PrijavljeniStudentDTO::getIme,
+                                String.CASE_INSENSITIVE_ORDER
+                        )
+                        .thenComparing(
+                                PrijavljeniStudentDTO::getBrojIndeksa
+                        )
+        );
+
+        return rezultat;
+    }
+
     // Zakljucavanje resursa radi zastite od konkurentnog pristupa.
     private void zakljucajResurs(String tipResursa, Long resursId) {
 
@@ -270,6 +370,12 @@ public class PrijavaIspitaService {
                     "ID studenta mora biti pozitivan."
             );
         }
+
+        validirajIspitId(ispitId);
+    }
+
+    // Validacija identifikatora ispita.
+    private void validirajIspitId(Long ispitId) {
 
         if (ispitId == null || ispitId <= 0) {
 

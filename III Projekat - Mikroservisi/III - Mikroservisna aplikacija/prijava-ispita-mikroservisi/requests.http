@@ -57,3 +57,48 @@ DELETE http://localhost:8080/api/prijave/1/1
 ### Provera stanja racuna nakon odjave ispita
 GET http://localhost:8080/api/studenti/1
 Accept: application/json
+###15
+### Prijava prvog studenta za ispit
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 1
+}
+
+### Prijava drugog studenta za ispit
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 2,
+  "ispitId": 1
+}
+
+### Prijava treceg studenta za ispit
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 3,
+  "ispitId": 1
+}
+
+### Prikaz prijavljenih studenata pre rasporedjivanja
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
+
+### Rasporedjivanje studenata po salama
+POST http://localhost:8080/api/prijave/raspored/1
+
+### Prikaz prijavljenih studenata nakon rasporedjivanja
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
+
+### Odjava prvog studenta sa ispita
+DELETE http://localhost:8080/api/prijave/1/1
+
+### Provera rasporeda nakon odjave studenta
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json

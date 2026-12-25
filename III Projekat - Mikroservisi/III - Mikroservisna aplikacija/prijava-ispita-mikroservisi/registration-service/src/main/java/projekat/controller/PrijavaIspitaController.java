@@ -8,15 +8,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import projekat.dto.PrijavaIspitaOdgovorDTO;
 import projekat.dto.PrijavaIspitaZahtevDTO;
+import projekat.dto.PrijavljeniStudentDTO;
 import projekat.mapper.PrijavaIspitaMapper;
 import projekat.model.PrijavaIspita;
 import projekat.service.PrijavaIspitaService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/prijave")
 @Tag(
         name = "Prijave ispita",
-        description = "Prijavljivanje i odjavljivanje ispita"
+        description = "Prijavljivanje, odjavljivanje i raspored studenata"
 )
 public class PrijavaIspitaController {
 
@@ -61,5 +64,32 @@ public class PrijavaIspitaController {
         prijavaIspitaService.odjaviIspit(studentId, ispitId);
 
         return ResponseEntity.noContent().build();
+    }
+
+    // Rasporedjivanje prijavljenih studenata po salama.
+    @Operation(
+            summary = "Raspored studenata po salama",
+            description = "Rasporedjivanje studenata prema kapacitetu sala."
+    )
+    @PostMapping("/raspored/{ispitId}")
+    public ResponseEntity<Void> rasporediStudente(
+            @PathVariable Long ispitId) {
+
+        prijavaIspitaService.rasporediStudente(ispitId);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // Pronalazenje liste prijavljenih studenata za ispit.
+    @Operation(
+            summary = "Lista prijavljenih studenata",
+            description = "Prikaz prijavljenih studenata i dodeljenih sala."
+    )
+    @GetMapping("/ispit/{ispitId}")
+    public List<PrijavljeniStudentDTO> pronadjiPrijavljeneStudente(
+            @PathVariable Long ispitId) {
+
+        return prijavaIspitaService
+                .pronadjiPrijavljeneStudente(ispitId);
     }
 }
