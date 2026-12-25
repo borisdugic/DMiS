@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: exam-service
+
+  datasource:
+    url: jdbc:mariadb://localhost:3306/exam_358
+    username: root
+    password: ""
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  port: 8083
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
