@@ -174,3 +174,13 @@ POST http://localhost:8080/api/prijave/raspored/1
 ### Provera konacnog rasporeda - 200
 GET http://localhost:8080/api/prijave/ispit/1
 Accept: application/json
+
+### Odjava drugog studenta
+DELETE http://localhost:8080/api/prijave/2/1
+
+### Odjava treceg studenta
+DELETE http://localhost:8080/api/prijave/3/1
+
+### Provera liste prijavljenih
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
