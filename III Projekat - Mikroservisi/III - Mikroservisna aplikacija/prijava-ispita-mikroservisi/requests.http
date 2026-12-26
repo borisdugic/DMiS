@@ -1,18 +1,29 @@
-###TRECI PROJEKAT
-###NOVO
-### Pronalazenje podataka za prijavu ispita sa jednom salom
+### ==================================================
+### 7. PODACI ZA PRIJAVU ISPITA
+### ==================================================
+
+### Podaci za prijavu ispita sa jednom salom - 200
 GET http://localhost:8080/api/ispiti/1/podaci-za-prijavu
 Accept: application/json
 
-### Pronalazenje podataka za prijavu ispita sa dve sale
+### Podaci za prijavu ispita sa dve sale - 200
 GET http://localhost:8080/api/ispiti/2/podaci-za-prijavu
 Accept: application/json
 
-### Provera stanja racuna pre prijave ispita
+### Podaci za prijavu nepostojeceg ispita - 404
+GET http://localhost:8080/api/ispiti/9999/podaci-za-prijavu
+Accept: application/json
+
+
+### ==================================================
+### 8. PRIJAVA ISPITA I NAPLATA NAKNADE
+### ==================================================
+
+### Provera stanja racuna pre prijave - 200
 GET http://localhost:8080/api/studenti/1
 Accept: application/json
 
-### Prijava ispita i naplata naknade
+### Prijava ispita i naplata naknade - 201
 POST http://localhost:8080/api/prijave
 Content-Type: application/json
 
@@ -21,11 +32,11 @@ Content-Type: application/json
   "ispitId": 1
 }
 
-### Provera stanja racuna nakon prijave ispita
+### Provera stanja racuna nakon prijave - 200
 GET http://localhost:8080/api/studenti/1
 Accept: application/json
 
-### Pokusaj dvostruke prijave istog ispita
+### Pokusaj dvostruke prijave ispita - 409
 POST http://localhost:8080/api/prijave
 Content-Type: application/json
 
@@ -34,40 +45,25 @@ Content-Type: application/json
   "ispitId": 1
 }
 
-### Provera stanja racuna nakon odbijene prijave
+### Provera da naknada nije naplacena dva puta - 200
 GET http://localhost:8080/api/studenti/1
 Accept: application/json
 
-### Prijava ispita kada exam-service nije dostupan
+### Prijava studenta sa nedovoljno sredstava - 409
 POST http://localhost:8080/api/prijave
 Content-Type: application/json
 
 {
-  "studentId": 1,
+  "studentId": 5,
   "ispitId": 1
 }
 
-### Provera stanja racuna pre odjave ispita
-GET http://localhost:8080/api/studenti/1
-Accept: application/json
 
-### Odjava ispita i asinhroni povracaj naknade
-DELETE http://localhost:8080/api/prijave/1/1
+### ==================================================
+### 9. RASPOREDJIVANJE STUDENATA PO SALAMA
+### ==================================================
 
-### Provera stanja racuna nakon odjave ispita
-GET http://localhost:8080/api/studenti/1
-Accept: application/json
-###15
-### Prijava prvog studenta za ispit
-POST http://localhost:8080/api/prijave
-Content-Type: application/json
-
-{
-  "studentId": 1,
-  "ispitId": 1
-}
-
-### Prijava drugog studenta za ispit
+### Prijava drugog studenta - 201
 POST http://localhost:8080/api/prijave
 Content-Type: application/json
 
@@ -76,7 +72,7 @@ Content-Type: application/json
   "ispitId": 1
 }
 
-### Prijava treceg studenta za ispit
+### Prijava treceg studenta - 201
 POST http://localhost:8080/api/prijave
 Content-Type: application/json
 
@@ -85,20 +81,96 @@ Content-Type: application/json
   "ispitId": 1
 }
 
-### Prikaz prijavljenih studenata pre rasporedjivanja
+### Lista prijavljenih pre rasporedjivanja - 200
 GET http://localhost:8080/api/prijave/ispit/1
 Accept: application/json
 
-### Rasporedjivanje studenata po salama
+### Rasporedjivanje studenata po salama - 204
 POST http://localhost:8080/api/prijave/raspored/1
 
-### Prikaz prijavljenih studenata nakon rasporedjivanja
+### Lista prijavljenih nakon rasporedjivanja - 200
 GET http://localhost:8080/api/prijave/ispit/1
 Accept: application/json
 
-### Odjava prvog studenta sa ispita
+
+### ==================================================
+### 10. ODJAVA ISPITA I ASINHRONA KOMUNIKACIJA
+### ==================================================
+
+### Provera stanja racuna pre odjave - 200
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
+
+### Odjava ispita i slanje RabbitMQ dogadjaja - 204
 DELETE http://localhost:8080/api/prijave/1/1
 
-### Provera rasporeda nakon odjave studenta
+### Provera povracaja naknade nakon obrade dogadjaja - 200
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
+
+### Provera rasporeda nakon odjave - 200
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
+
+### Ponovljena odjava istog ispita - 404
+DELETE http://localhost:8080/api/prijave/1/1
+
+### Provera da novac nije vracen dva puta - 200
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
+
+### Odjava drugog studenta - 204
+DELETE http://localhost:8080/api/prijave/2/1
+
+### Odjava treceg studenta - 204
+DELETE http://localhost:8080/api/prijave/3/1
+
+### Provera liste nakon svih odjava - 200
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
+
+
+### ==================================================
+### 11. NEDOSTUPNOST MIKROSERVISA I CIRCUIT BREAKER
+### ==================================================
+
+### Pre izvrsavanja zaustaviti exam-service
+
+### Prijava ispita kada exam-service nije dostupan - 503
+POST http://localhost:8080/api/prijave
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "ispitId": 1
+}
+
+### Provera stanja racuna nakon neuspesne prijave - 200
+GET http://localhost:8080/api/studenti/1
+Accept: application/json
+
+
+### ==================================================
+### 12. PROVERA KONKURENTNIH PRIJAVA
+### ==================================================
+
+### Provera kapaciteta ispita pre testiranja - 200
+GET http://localhost:8080/api/ispiti/1/podaci-za-prijavu
+Accept: application/json
+
+### Lista prijavljenih pre testiranja - 200
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
+
+### Pokrenuti KlijentOpterecenja iz IntelliJ okruzenja
+
+### Lista prijavljenih nakon testiranja - 200
+GET http://localhost:8080/api/prijave/ispit/1
+Accept: application/json
+
+### Rasporedjivanje prijavljenih studenata - 204
+POST http://localhost:8080/api/prijave/raspored/1
+
+### Provera konacnog rasporeda - 200
 GET http://localhost:8080/api/prijave/ispit/1
 Accept: application/json
