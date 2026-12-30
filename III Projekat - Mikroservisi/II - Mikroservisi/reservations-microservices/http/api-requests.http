@@ -1,0 +1,96 @@
+### ============================================================
+### Svi pozivi idu preko GATEWAY-a: http://localhost:8080
+### Pokreni u IntelliJ-u zelenom strelicom levo od zahteva, redom (radi uz Ultimate pretplatu).
+### U BESPLATNOM IntelliJ-u: Postman kolekcija http/Rezervacije-mikroservisi.postman_collection.json ili Swagger.
+### ============================================================
+
+### 1. Prijava kao ana (USER) – token se pamti u {{tokenAna}}
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "ana", "password": "lozinka"}
+
+> {% client.global.set("tokenAna", response.body.accessToken); %}
+
+### 2. Prijava kao jelena (APPROVER)
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "jelena", "password": "lozinka"}
+
+> {% client.global.set("tokenJelena", response.body.accessToken); %}
+
+### 3. Prijava kao admin (ADMIN)
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "admin", "password": "lozinka"}
+
+> {% client.global.set("tokenAdmin", response.body.accessToken); %}
+
+### 4. Ko sam ja? (user-service)
+GET http://localhost:8080/api/v1/users/me
+Authorization: Bearer {{tokenAna}}
+
+### 5. Bez tokena → 401 već na gateway-u
+GET http://localhost:8080/api/v1/resources
+
+### 6. Resursi (catalog-service)
+GET http://localhost:8080/api/v1/resources
+Authorization: Bearer {{tokenAna}}
+
+### 7. Jedan resurs
+GET http://localhost:8080/api/v1/resources/2
+Authorization: Bearer {{tokenAna}}
+
+### 8. Nova rezervacija (reservation-service → poziva catalog-service → outbox → RabbitMQ → notification-service)
+###    Promeni datum na sutrašnji!
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"resourceId": 2, "startTime": "2026-12-01T10:00:00", "endTime": "2026-12-01T12:00:00", "purpose": "Sastanak tima"}
+
+> {% client.global.set("reservationId", response.body.id); %}
+
+### 9. Isti resurs, termin koji se preklapa → 409
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{"resourceId": 2, "startTime": "2026-12-01T11:00:00", "endTime": "2026-12-01T13:00:00", "purpose": "Preklapanje"}
+
+### 10. Moje rezervacije
+GET http://localhost:8080/api/v1/reservations/my
+Authorization: Bearer {{tokenAna}}
+
+### 11. Odobravanje (jelena)
+POST http://localhost:8080/api/v1/reservations/{{reservationId}}/approve
+Authorization: Bearer {{tokenJelena}}
+Content-Type: application/json
+
+{"note": "Odobreno"}
+
+### 12. Ana pokušava da odobri → 403
+POST http://localhost:8080/api/v1/reservations/{{reservationId}}/approve
+Authorization: Bearer {{tokenAna}}
+
+### 13. Obaveštenja (notification-service, ADMIN)
+GET http://localhost:8080/api/v1/notifications
+Authorization: Bearer {{tokenAdmin}}
+
+### 14. Obaveštenja za ovu rezervaciju
+GET http://localhost:8080/api/v1/notifications/reservation/{{reservationId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### 15. Zauzeti termini resursa 2
+GET http://localhost:8080/api/v1/reservations/resources/2/occupied?from=2026-12-01T00:00:00&to=2026-12-02T00:00:00
+Authorization: Bearer {{tokenAna}}
+
+### 16. Direktno na servis, mimo gateway-a (radi, ali u produkciji servisi nisu dostupni spolja)
+GET http://localhost:8082/api/v1/resources/2
+Authorization: Bearer {{tokenAna}}
+
+### 17. Rute gateway-a (actuator)
+GET http://localhost:8080/actuator/gateway/routes
+Authorization: Bearer {{tokenAdmin}}

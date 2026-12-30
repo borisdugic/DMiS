@@ -1,0 +1,155 @@
+# Dva načina korišćenja ovog fajla:
+#
+# 1) CEO SISTEM U DOCKER-U (baza, RabbitMQ, 4 servisa i gateway) – ništa se ne pokreće ručno:
+#      docker compose --profile app up -d --build     # pokreni sve (ili dupli klik na docker-start.cmd)
+#      docker compose --profile app down              # zaustavi sve (ili docker-stop.cmd)
+#    Prvo pokretanje traje duže: preuzimaju se image-i i Maven biblioteke i kompajlira se kod.
+#
+# 2) SAMO INFRASTRUKTURA (baza i RabbitMQ), a servisi iz IntelliJ-a:
+#      docker compose up -d
+#      docker compose down
+#
+# Servisi imaju profil "app", zato bez --profile app ne startuju.
+# PAŽNJA: portovi moraju biti slobodni – zaustavi XAMPP MySQL, RabbitMQ servis na Windows-u
+# i servise u IntelliJ-u pre nego što pokreneš ceo sistem u Docker-u.
+
+services:
+  # ------------------------------------------------------------ infrastruktura
+  mariadb:
+    image: mariadb:11.4
+    container_name: reservations-mariadb
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"   # isto kao XAMPP: root bez lozinke (samo za razvoj!)
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ./docker/mariadb-init.sql:/docker-entrypoint-initdb.d/01-create-databases.sql:ro
+    healthcheck:                                 # "zdrava" = prima konekcije; servisi čekaju na to
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: reservations-rabbitmq
+    ports:
+      - "5672:5672"      # AMQP – servisi
+      - "15672:15672"    # web konzola: http://localhost:15672 (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  # ------------------------------------------------------------ servisi (profil "app")
+  # U Docker mreži servisi se vide po IMENU (mariadb, rabbitmq, catalog-service…), ne preko localhost-a:
+  # localhost u kontejneru je sam taj kontejner. Zato adrese menjamo promenljivama okruženja –
+  # application.yml i kod ostaju isti.
+  user-service:
+    profiles: ["app"]
+    build:
+      context: .
+      args:
+        SERVICE: user-service
+    image: reservations/user-service:1.0
+    container_name: reservations-user-service
+    restart: on-failure
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/users_db?createDatabaseIfNotExist=true
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Duser.timezone=Europe/Belgrade"
+    ports:
+      - "8081:8081"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  catalog-service:
+    profiles: ["app"]
+    build:
+      context: .
+      args:
+        SERVICE: catalog-service
+    image: reservations/catalog-service:1.0
+    container_name: reservations-catalog-service
+    restart: on-failure
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/catalog_db?createDatabaseIfNotExist=true
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Duser.timezone=Europe/Belgrade"
+    ports:
+      - "8082:8082"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  reservation-service:
+    profiles: ["app"]
+    build:
+      context: .
+      args:
+        SERVICE: reservation-service
+    image: reservations/reservation-service:1.0
+    container_name: reservations-reservation-service
+    restart: on-failure
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/reservations_db?createDatabaseIfNotExist=true
+      SPRING_RABBITMQ_HOST: rabbitmq
+      APP_CATALOG_BASE_URL: http://catalog-service:8082     # app.catalog.base-url
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Duser.timezone=Europe/Belgrade"
+    ports:
+      - "8083:8083"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+
+  notification-service:
+    profiles: ["app"]
+    build:
+      context: .
+      args:
+        SERVICE: notification-service
+    image: reservations/notification-service:1.0
+    container_name: reservations-notification-service
+    restart: on-failure
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/notifications_db?createDatabaseIfNotExist=true
+      SPRING_RABBITMQ_HOST: rabbitmq
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Duser.timezone=Europe/Belgrade"
+    ports:
+      - "8084:8084"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  gateway:
+    profiles: ["app"]
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    image: reservations/gateway:1.0
+    container_name: reservations-gateway
+    restart: on-failure
+    environment:
+      USER_SERVICE_URL: http://user-service:8081
+      CATALOG_SERVICE_URL: http://catalog-service:8082
+      RESERVATION_SERVICE_URL: http://reservation-service:8083
+      NOTIFICATION_SERVICE_URL: http://notification-service:8084
+      JAVA_TOOL_OPTIONS: "-Xmx256m -Duser.timezone=Europe/Belgrade"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-service
+      - catalog-service
+      - reservation-service
+      - notification-service
+
+volumes:
+  mariadb-data:

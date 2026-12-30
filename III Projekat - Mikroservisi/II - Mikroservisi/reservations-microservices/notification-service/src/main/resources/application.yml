@@ -1,0 +1,57 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    # Svaki servis ima SVOJU bazu. createDatabaseIfNotExist: baza se sama napravi pri prvom pokretanju.
+    url: jdbc:mariadb://localhost:3306/notifications_db?createDatabaseIfNotExist=true
+    username: root
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none          # šemu pravi samo Flyway
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        default-requeue-rejected: false   # posle neuspeha poruka NE ide nazad u red, nego u DLQ
+        retry:
+          enabled: true
+          max-attempts: 3                  # 3 pokušaja ukupno
+          initial-interval: 2s             # pauza pre drugog pokušaja
+          multiplier: 2                    # pa 4 s pre trećeg
+
+app:
+  notification:
+    channel: EMAIL
+    simulate-failure-for: ""               # npr. "marko" – obaveštenja za Marka namerno padaju (vežba DLQ)
+
+platform:
+  jwt:
+    # Razvojni ključ – ISTI u svim servisima i gateway-u. U produkciji: JWT_SECRET / OpenShift Secret.
+    secret: ${JWT_SECRET:Rt5r1e4E+mkyuBlTAuA/n3pZ7n+yv0pcxjVoNEBjOjc=}
+    issuer: reservations-platform
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    level: "%5p [cid:%X{cid:-}]"
+  level:
+    rs.reservations: INFO
+#    org.hibernate.SQL: DEBUG

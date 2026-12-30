@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:reservations;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+app:
+  outbox:
+    enabled: false        # u testovima ne šaljemo u RabbitMQ
+  scheduling:
+    enabled: false
+  reservation:
+    max-active-per-user: 10
+

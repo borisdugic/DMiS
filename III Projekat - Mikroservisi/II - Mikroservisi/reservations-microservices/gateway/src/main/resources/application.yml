@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000      # ms – koliko čekamo da se servis javi
+            response-timeout: 10s      # koliko čekamo odgovor
+          # Adrese servisa: lokalno localhost, u Docker-u ime kontejnera (vidi docker-compose.yml)
+          routes:
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/auth/**,/api/v1/users/**
+            - id: catalog-service
+              uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/categories/**,/api/v1/resources/**
+            - id: reservation-service
+              uri: ${RESERVATION_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/reservations/**
+            - id: notification-service
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/notifications/**
+
+platform:
+  jwt:
+    # Razvojni ključ – ISTI u svim servisima. U produkciji: promenljiva okruženja JWT_SECRET / OpenShift Secret.
+    secret: ${JWT_SECRET:Rt5r1e4E+mkyuBlTAuA/n3pZ7n+yv0pcxjVoNEBjOjc=}
+    issuer: reservations-platform
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+logging:
+  level:
+    rs.reservations: INFO

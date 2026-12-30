@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="3 reservation-service (8083)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="rs.reservations.reservation.ReservationServiceApplication" />
+    <module name="reservation-service" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/reservation-service" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

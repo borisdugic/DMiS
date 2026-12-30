@@ -1,0 +1,8 @@
+# Ovo se NE šalje Docker-u pri build-u (brže i bez starih jar-ova)
+**/target/
+.idea/
+*.iml
+.git/
+.run/
+http/
+*.log

@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="1 user-service (8081)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="rs.reservations.user.UserServiceApplication" />
+    <module name="user-service" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/user-service" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
