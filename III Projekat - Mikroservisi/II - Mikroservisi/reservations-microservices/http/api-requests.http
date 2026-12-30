@@ -238,3 +238,75 @@ Content-Type: application/json
 ### Vezba 7 - Statistika nakon oporavka
 GET http://localhost:8080/api/v1/statistics
 Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 8 - Prijava administratora
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{"username":"admin","password":"lozinka"}
+
+> {% client.global.set("tokenAdmin", response.body.accessToken); %}
+
+### 2. Otkazivanje rezervacije
+POST http://localhost:8080/api/v1/reservations/13/cancel
+Authorization: Bearer {{tokenAdmin}}
+
+### 3. Test konfiguracije
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2027-01-05T10:00:00",
+  "endTime": "2027-01-05T12:00:00",
+  "purpose": "Test konfiguracije"
+}
+### Vezba 8 - Provera nakon vracanja konfiguracije
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2027-01-05T10:00:00",
+  "endTime": "2027-01-05T12:00:00",
+  "purpose": "Test konfiguracije"
+}
+
+### Vezba 8 - Liveness
+GET http://localhost:8082/actuator/health/liveness
+
+### Vezba 8 - Readiness
+GET http://localhost:8082/actuator/health/readiness
+
+### Vezba 8 - Resursi iz Docker kontejnera
+GET http://localhost:8080/api/v1/resources
+Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 8 - Health kontejnera
+GET http://localhost:8082/actuator/health/readiness
+
+### Vezba 8 - Prijava preko Docker gateway-a
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{"username":"admin","password":"lozinka"}
+
+> {% client.global.set("tokenAdmin", response.body.accessToken); %}
+
+### Vezba 8 - Provera resursa
+GET http://localhost:8080/api/v1/resources
+Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 8 - Nova rezervacija
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2027-01-06T10:00:00",
+  "endTime": "2027-01-06T12:00:00",
+  "purpose": "Test Docker sistema"
+}
