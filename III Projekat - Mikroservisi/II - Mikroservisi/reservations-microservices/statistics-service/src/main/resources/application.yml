@@ -1,0 +1,28 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: statistics-service
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+platform:
+  jwt:
+    secret: ${JWT_SECRET:Rt5r1e4E+mkyuBlTAuA/n3pZ7n+yv0pcxjVoNEBjOjc=}
+    issuer: reservations-platform
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    level: "%5p [cid:%X{cid:-}]"
+  level:
+    rs.reservations: INFO

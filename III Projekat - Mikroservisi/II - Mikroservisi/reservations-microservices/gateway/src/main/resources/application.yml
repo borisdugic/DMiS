@@ -9,9 +9,8 @@ spring:
       server:
         webflux:
           httpclient:
-            connect-timeout: 2000      # ms – koliko čekamo da se servis javi
-            response-timeout: 10s      # koliko čekamo odgovor
-          # Adrese servisa: lokalno localhost, u Docker-u ime kontejnera (vidi docker-compose.yml)
+            connect-timeout: 2000
+            response-timeout: 10s
           routes:
             - id: user-service
               uri: ${USER_SERVICE_URL:http://localhost:8081}
@@ -29,10 +28,13 @@ spring:
               uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
               predicates:
                 - Path=/api/v1/notifications/**
+            - id: statistics-service
+              uri: ${STATISTICS_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/statistics,/api/v1/statistics/**
 
 platform:
   jwt:
-    # Razvojni ključ – ISTI u svim servisima. U produkciji: promenljiva okruženja JWT_SECRET / OpenShift Secret.
     secret: ${JWT_SECRET:Rt5r1e4E+mkyuBlTAuA/n3pZ7n+yv0pcxjVoNEBjOjc=}
     issuer: reservations-platform
 

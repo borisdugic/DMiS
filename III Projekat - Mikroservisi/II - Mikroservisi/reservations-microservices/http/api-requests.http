@@ -176,3 +176,65 @@ Authorization: Bearer {{tokenAdmin}}
 ### Vezba 6 - Provera otkazane rezervacije
 GET http://localhost:8080/api/v1/reservations/{{reservationId}}
 Authorization: Bearer {{tokenAna}}
+
+### Vezba 7 - Direktna provera statistics-service
+GET http://localhost:8085/api/v1/statistics
+Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 7 - Statistika preko gateway-a
+GET http://localhost:8080/api/v1/statistics
+Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 7 - Statistika nakon restarta
+GET http://localhost:8080/api/v1/statistics
+Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 7 - Nova rezervacija
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2027-01-03T10:00:00",
+  "endTime": "2027-01-03T12:00:00",
+  "purpose": "Test statistike"
+}
+
+> {% client.global.set("reservationId", response.body.id); %}
+
+### Vezba 7 - Odobravanje rezervacije
+POST http://localhost:8080/api/v1/reservations/9/approve
+Authorization: Bearer {{tokenJelena}}
+Content-Type: application/json
+
+{"note": "Odobreno"}
+
+### Vezba 7 - Provera statistike
+GET http://localhost:8080/api/v1/statistics
+Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 7 - Statistika kao Ana
+GET http://localhost:8080/api/v1/statistics
+Authorization: Bearer {{tokenAna}}
+
+### Vezba 7 - Statistika bez tokena
+GET http://localhost:8080/api/v1/statistics
+
+### Vezba 7 - Prva rezervacija dok statistika ne radi
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"resourceId":2,"startTime":"2027-01-04T10:00:00","endTime":"2027-01-04T12:00:00","purpose":"Test statistike 1"}
+
+### Vezba 7 - Druga rezervacija dok statistika ne radi
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{"resourceId":2,"startTime":"2027-01-04T13:00:00","endTime":"2027-01-04T15:00:00","purpose":"Test statistike 2"}
+
+### Vezba 7 - Statistika nakon oporavka
+GET http://localhost:8080/api/v1/statistics
+Authorization: Bearer {{tokenAdmin}}
