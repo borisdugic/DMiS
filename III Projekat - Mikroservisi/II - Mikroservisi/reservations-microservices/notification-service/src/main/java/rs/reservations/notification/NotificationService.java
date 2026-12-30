@@ -31,19 +31,24 @@ public class NotificationService {
                     event.reservationId(), event.newStatus());
             return;
         }
+
         String failFor = properties.simulateFailureFor();
         if (!failFor.isBlank() && event.userEmail() != null && event.userEmail().contains(failFor)) {
             throw new IllegalStateException("Simulirana greška: email server ne odgovara (" + event.userEmail() + ")");
         }
 
         String subject = subjectFor(event.newStatus());
+
         String body = "Poštovani/a " + event.userFullName() + ",\n\n"
                 + subject + ": " + event.resourceName() + ", "
                 + FMT.format(event.startTime()) + " – " + FMT.format(event.endTime()) + "."
+                + (event.resourceLocation() == null || event.resourceLocation().isBlank()
+                ? "" : "\nLokacija: " + event.resourceLocation())
                 + (event.note() == null || event.note().isBlank() ? "" : "\nNapomena: " + event.note());
 
         repository.save(new Notification(event.reservationId(), event.newStatus(), event.userEmail(), subject, body,
                 properties.channel()));
+
         log.info("EMAIL [{}] → {}: {}", properties.channel(), event.userEmail(), subject);
     }
 

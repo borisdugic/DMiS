@@ -19,5 +19,6 @@ public record ReservationStatusChangedEvent(
         LocalDateTime startTime,
         LocalDateTime endTime,
         String note,
-        LocalDateTime occurredAt) {
+        LocalDateTime occurredAt,
+        String resourceLocation) {
 }

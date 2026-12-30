@@ -23,14 +23,38 @@ public final class ReservationDtos {
     public record DecisionRequest(@Size(max = 500) String note) {
     }
 
-    public record ReservationResponse(Long id, Long resourceId, String resourceName, Long userId, String username,
-                                      String userFullName, LocalDateTime startTime, LocalDateTime endTime,
-                                      String purpose, ReservationStatus status, String decidedBy, String decisionNote,
-                                      LocalDateTime createdAt) {
+    public record ReservationResponse(
+            Long id,
+            Long resourceId,
+            String resourceName,
+            String resourceLocation,
+            Long userId,
+            String username,
+            String userFullName,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            String purpose,
+            ReservationStatus status,
+            String decidedBy,
+            String decisionNote,
+            LocalDateTime createdAt) {
+
         public static ReservationResponse from(Reservation r) {
-            return new ReservationResponse(r.getId(), r.getResourceId(), r.getResourceName(), r.getUserId(),
-                    r.getUsername(), r.getUserFullName(), r.getStartTime(), r.getEndTime(), r.getPurpose(),
-                    r.getStatus(), r.getDecidedBy(), r.getDecisionNote(), r.getCreatedAt());
+            return new ReservationResponse(
+                    r.getId(),
+                    r.getResourceId(),
+                    r.getResourceName(),
+                    r.getResourceLocation(),
+                    r.getUserId(),
+                    r.getUsername(),
+                    r.getUserFullName(),
+                    r.getStartTime(),
+                    r.getEndTime(),
+                    r.getPurpose(),
+                    r.getStatus(),
+                    r.getDecidedBy(),
+                    r.getDecisionNote(),
+                    r.getCreatedAt());
         }
     }
 

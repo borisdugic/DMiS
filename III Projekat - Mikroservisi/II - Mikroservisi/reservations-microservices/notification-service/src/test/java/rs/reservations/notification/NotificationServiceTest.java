@@ -35,8 +35,10 @@ class NotificationServiceTest {
 
     private static ReservationStatusChangedEvent event(long reservationId, String status, String email) {
         LocalDateTime start = LocalDateTime.now().plusDays(1).withHour(10).withMinute(0);
-        return new ReservationStatusChangedEvent(reservationId, 2L, "Sala B", 1L, email, "Ana Petrović",
-                null, status, start, start.plusHours(2), null, LocalDateTime.now());
+        return new ReservationStatusChangedEvent(
+                reservationId, 2L, "Sala B", 1L, email, "Ana Petrović",
+                null, status, start, start.plusHours(2), null,
+                LocalDateTime.now(), "Prvi sprat");
     }
 
     @Test

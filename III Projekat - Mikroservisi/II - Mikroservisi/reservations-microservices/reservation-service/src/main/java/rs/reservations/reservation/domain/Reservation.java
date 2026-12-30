@@ -16,8 +16,10 @@ import rs.reservations.common.BusinessRuleException;
 import java.time.LocalDateTime;
 
 /**
- * Rezervacija ima SAMO ID-jeve resursa i korisnika (nema @ManyToOne – oni su u drugim servisima/bazama)
- * i KOPIJU podataka koji joj trebaju za prikaz i obaveštenja (naziv resursa, ime i email korisnika).
+ * Rezervacija ima SAMO ID-jeve resursa i korisnika
+ * (nema @ManyToOne – oni su u drugim servisima/bazama)
+ * i KOPIJU podataka koji joj trebaju za prikaz i obaveštenja
+ * (naziv i lokacija resursa, ime i email korisnika).
  */
 @Entity
 @Table(name = "reservations")
@@ -32,6 +34,9 @@ public class Reservation {
 
     @Column(name = "resource_name", nullable = false, length = 150)
     private String resourceName;
+
+    @Column(name = "resource_location", length = 150)
+    private String resourceLocation;
 
     @Column(name = "user_id", nullable = false)
     private Long userId;
@@ -76,10 +81,14 @@ public class Reservation {
     protected Reservation() {
     }
 
-    public Reservation(Long resourceId, String resourceName, Long userId, String username, String userFullName,
-                       String userEmail, LocalDateTime startTime, LocalDateTime endTime, String purpose) {
+    public Reservation(Long resourceId, String resourceName,
+                       String resourceLocation, Long userId,
+                       String username, String userFullName,
+                       String userEmail, LocalDateTime startTime,
+                       LocalDateTime endTime, String purpose) {
         this.resourceId = resourceId;
         this.resourceName = resourceName;
+        this.resourceLocation = resourceLocation;
         this.userId = userId;
         this.username = username;
         this.userFullName = userFullName;
@@ -102,7 +111,8 @@ public class Reservation {
     /** Jedino mesto gde se menja status – nedozvoljen prelaz nije moguć. */
     public ReservationStatus transitionTo(ReservationStatus target) {
         if (!status.canTransitionTo(target)) {
-            throw new BusinessRuleException("Prelaz " + status + " → " + target + " nije dozvoljen");
+            throw new BusinessRuleException(
+                    "Prelaz " + status + " → " + target + " nije dozvoljen");
         }
         ReservationStatus previous = status;
         status = target;
@@ -121,6 +131,7 @@ public class Reservation {
     public Long getId() { return id; }
     public Long getResourceId() { return resourceId; }
     public String getResourceName() { return resourceName; }
+    public String getResourceLocation() { return resourceLocation; }
     public Long getUserId() { return userId; }
     public String getUsername() { return username; }
     public String getUserFullName() { return userFullName; }

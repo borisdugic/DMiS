@@ -31,7 +31,7 @@ public class ReservationEvents {
         ReservationStatusChangedEvent event = new ReservationStatusChangedEvent(
                 r.getId(), r.getResourceId(), r.getResourceName(), r.getUserId(), r.getUserEmail(), r.getUserFullName(),
                 previous == null ? null : previous.name(), r.getStatus().name(),
-                r.getStartTime(), r.getEndTime(), note, now);
+                r.getStartTime(), r.getEndTime(), note, now, r.getResourceLocation());
         try {
             String json = objectMapper.writeValueAsString(event);
             outbox.save(new OutboxEvent(r.getId(), event.routingKey(), json, CorrelationIdFilter.current(), now));

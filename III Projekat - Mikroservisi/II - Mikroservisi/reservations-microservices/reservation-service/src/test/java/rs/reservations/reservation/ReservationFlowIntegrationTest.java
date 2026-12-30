@@ -74,7 +74,8 @@ class ReservationFlowIntegrationTest {
     }
 
     private void catalogReturnsActive(long id, String name) {
-        when(catalogClient.getResource(eq(id), any())).thenReturn(new ResourceInfo(id, name, 6, true, 1L, "Sale"));
+        when(catalogClient.getResource(eq(id), any()))
+                .thenReturn(new ResourceInfo(id, name, 6, true, 1L, "Sale", "Prvi sprat"));
     }
 
     @Test
@@ -88,6 +89,7 @@ class ReservationFlowIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.resourceName").value("Sala B"))
+                .andExpect(jsonPath("$.resourceLocation").value("Prvi sprat"))
                 .andExpect(jsonPath("$.username").value("ana"));
 
         assertThat(outbox.count()).isEqualTo(before + 1);
@@ -129,7 +131,7 @@ class ReservationFlowIntegrationTest {
     @Test
     void inactiveResource_returns409() throws Exception {
         when(catalogClient.getResource(eq(5L), any()))
-                .thenReturn(new ResourceInfo(5L, "Projektor Epson", null, false, 3L, "Oprema"));
+                .thenReturn(new ResourceInfo(5L, "Projektor Epson", null, false, 3L, "Oprema", "Prvi sprat"));
 
         mvc.perform(post("/api/v1/reservations").with(ana()).contentType(MediaType.APPLICATION_JSON)
                         .content(body(5L, TOMORROW_10, TOMORROW_10.plusHours(1))))

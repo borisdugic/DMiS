@@ -70,9 +70,11 @@ public class ReservationService {
             throw new BusinessRuleException("Termin je zauzet za resurs " + resource.name());
         }
 
-        // 3) Sačuvaj rezervaciju sa kopijom naziva resursa i podataka korisnika iz tokena.
-        Reservation reservation = repository.save(new Reservation(resource.id(), resource.name(), user.id(),
-                user.username(), user.fullName(), user.email(), request.startTime(), request.endTime(), request.purpose()));
+        // 3) Sačuvaj rezervaciju sa kopijom naziva i lokacije resursa i podataka korisnika iz tokena.
+        Reservation reservation = repository.save(new Reservation(
+                resource.id(), resource.name(), resource.location(), user.id(),
+                user.username(), user.fullName(), user.email(),
+                request.startTime(), request.endTime(), request.purpose()));
 
         // 4) Događaj ide u outbox – u ISTOJ transakciji.
         events.statusChanged(reservation, null, null);

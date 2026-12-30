@@ -43,13 +43,21 @@ Authorization: Bearer {{tokenAna}}
 GET http://localhost:8080/api/v1/resources/2
 Authorization: Bearer {{tokenAna}}
 
+### Prijava kao marko
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{"username": "marko", "password": "lozinka"}
+
+> {% client.global.set("tokenMarko", response.body.accessToken); %}
+
 ### 8. Nova rezervacija (reservation-service → poziva catalog-service → outbox → RabbitMQ → notification-service)
 ###    Promeni datum na sutrašnji!
 POST http://localhost:8080/api/v1/reservations
-Authorization: Bearer {{tokenAna}}
+Authorization: Bearer {{tokenMarko}}
 Content-Type: application/json
 
-{"resourceId": 2, "startTime": "2026-12-01T10:00:00", "endTime": "2026-12-01T12:00:00", "purpose": "Sastanak tima"}
+{"resourceId": 2, "startTime": "2026-12-31T19:00:00", "endTime": "2026-12-31T21:00:00", "purpose": "Sastanak tima"}
 
 > {% client.global.set("reservationId", response.body.id); %}
 
@@ -94,3 +102,32 @@ Authorization: Bearer {{tokenAna}}
 ### 17. Rute gateway-a (actuator)
 GET http://localhost:8080/actuator/gateway/routes
 Authorization: Bearer {{tokenAdmin}}
+
+
+### Provera lokacije resursa - Vezba 4
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenMarko}}
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2027-01-01T10:00:00",
+  "endTime": "2027-01-01T12:00:00",
+  "purpose": "Provera lokacije resursa"
+}
+
+> {% client.global.set("reservationId", response.body.id); %}
+
+### Vezba 4 - Provera obavestenja sa lokacijom
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenMarko}}
+Content-Type: application/json
+
+{
+  "resourceId": 2,
+  "startTime": "2027-01-01T13:00:00",
+  "endTime": "2027-01-01T15:00:00",
+  "purpose": "Provera obavestenja sa lokacijom"
+}
+
+> {% client.global.set("reservationId", response.body.id); %}
