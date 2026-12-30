@@ -11,7 +11,6 @@ import rs.reservations.common.NotFoundException;
 import rs.reservations.reservation.events.ReservationStatusChangedEvent;
 
 import java.time.Clock;
-import java.time.Duration;
 
 @Configuration
 public class ReservationConfig {
@@ -30,24 +29,27 @@ public class ReservationConfig {
     }
 
     /**
-     * Circuit breaker za pozive katalogu:
-     * ako od poslednjih 5 poziva (najmanje 3) pola padne, "osigurač iskače" na 20 s
-     * i pozivi odmah dobijaju grešku, bez čekanja na katalog koji ne radi.
+     * Circuit breaker za pozive katalogu.
+     * Parametri se čitaju iz konfiguracije.
      * 404 (resurs ne postoji) nije kvar kataloga, pa se ne računa.
      */
     @Bean
-    public CircuitBreaker catalogCircuitBreaker() {
+    public CircuitBreaker catalogCircuitBreaker(CatalogProperties properties) {
+        CatalogProperties.CircuitBreakerSettings settings = properties.circuitBreaker();
+
         CircuitBreakerConfig config = CircuitBreakerConfig.custom()
-                .slidingWindowSize(5)
-                .minimumNumberOfCalls(3)
-                .failureRateThreshold(50)
-                .waitDurationInOpenState(Duration.ofSeconds(20))
+                .slidingWindowSize(settings.slidingWindowSize())
+                .minimumNumberOfCalls(settings.minimumNumberOfCalls())
+                .failureRateThreshold(settings.failureRateThreshold())
+                .waitDurationInOpenState(settings.waitInOpenState())
                 .permittedNumberOfCallsInHalfOpenState(1)
                 .ignoreExceptions(NotFoundException.class)
                 .build();
+
         CircuitBreaker circuitBreaker = CircuitBreaker.of("catalog", config);
         circuitBreaker.getEventPublisher()
                 .onStateTransition(event -> log.warn("Circuit breaker 'catalog': {}", event.getStateTransition()));
+
         return circuitBreaker;
     }
 }

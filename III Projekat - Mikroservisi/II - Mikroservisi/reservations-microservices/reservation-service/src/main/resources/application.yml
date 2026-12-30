@@ -5,13 +5,13 @@ spring:
   application:
     name: reservation-service
   datasource:
-    # Svaki servis ima SVOJU bazu. createDatabaseIfNotExist: baza se sama napravi pri prvom pokretanju.
+    # Svaki servis ima SVOJU bazu.
     url: jdbc:mariadb://localhost:3306/reservations_db?createDatabaseIfNotExist=true
     username: root
     password: ""
   jpa:
     hibernate:
-      ddl-auto: none          # šemu pravi samo Flyway
+      ddl-auto: none
     open-in-view: false
     properties:
       hibernate:
@@ -26,9 +26,14 @@ spring:
 
 app:
   catalog:
-    base-url: http://localhost:8082    # na OpenShift-u: http://catalog-service:8080
+    base-url: http://localhost:8082
     connect-timeout: 2s
     read-timeout: 3s
+    circuit-breaker:
+      sliding-window-size: 4
+      minimum-number-of-calls: 2
+      failure-rate-threshold: 50
+      wait-in-open-state: 30s
   reservation:
     max-duration: 72h
     max-active-per-user: 3
@@ -39,7 +44,6 @@ app:
 
 platform:
   jwt:
-    # Razvojni ključ – ISTI u svim servisima i gateway-u. U produkciji: JWT_SECRET / OpenShift Secret.
     secret: ${JWT_SECRET:Rt5r1e4E+mkyuBlTAuA/n3pZ7n+yv0pcxjVoNEBjOjc=}
     issuer: reservations-platform
 
