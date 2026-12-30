@@ -150,3 +150,29 @@ Content-Type: application/json
 ### Vezba 5 - Dijagnostika kao Ana
 GET http://localhost:8080/api/v1/reservations/diagnostics/catalog-circuit-breaker
 Authorization: Bearer {{tokenAna}}
+
+### Vezba 6 - Oslobadjanje mesta za novu rezervaciju
+POST http://localhost:8080/api/v1/reservations/3/cancel
+Authorization: Bearer {{tokenAna}}
+
+### Vezba 6 - Rezervacija kombija
+POST http://localhost:8080/api/v1/reservations
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{
+  "resourceId": 4,
+  "startTime": "2026-12-31T10:00:00",
+  "endTime": "2026-12-31T12:00:00",
+  "purpose": "Sluzbeno putovanje"
+}
+
+> {% client.global.set("reservationId", response.body.id); %}
+
+### Vezba 6 - Deaktiviranje resursa
+DELETE http://localhost:8080/api/v1/resources/4
+Authorization: Bearer {{tokenAdmin}}
+
+### Vezba 6 - Provera otkazane rezervacije
+GET http://localhost:8080/api/v1/reservations/{{reservationId}}
+Authorization: Bearer {{tokenAna}}

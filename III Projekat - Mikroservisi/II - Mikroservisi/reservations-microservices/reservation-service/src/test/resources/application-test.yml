@@ -4,11 +4,15 @@ spring:
     username: sa
     password: ""
     driver-class-name: org.h2.Driver
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+
 app:
   outbox:
-    enabled: false        # u testovima ne šaljemo u RabbitMQ
+    enabled: false
   scheduling:
     enabled: false
   reservation:
     max-active-per-user: 10
-

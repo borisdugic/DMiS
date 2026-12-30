@@ -5,7 +5,6 @@ spring:
   application:
     name: reservation-service
   datasource:
-    # Svaki servis ima SVOJU bazu.
     url: jdbc:mariadb://localhost:3306/reservations_db?createDatabaseIfNotExist=true
     username: root
     password: ""

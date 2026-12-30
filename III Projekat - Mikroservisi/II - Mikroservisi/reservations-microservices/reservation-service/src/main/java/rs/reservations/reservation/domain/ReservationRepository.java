@@ -32,10 +32,18 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findAllByOrderByStartTimeDesc();
 
-    List<Reservation> findByStatusAndStartTimeLessThanEqual(ReservationStatus status, LocalDateTime time);
+    List<Reservation> findByStatusAndStartTimeLessThanEqual(
+            ReservationStatus status, LocalDateTime time);
 
-    List<Reservation> findByStatusAndEndTimeLessThanEqual(ReservationStatus status, LocalDateTime time);
+    List<Reservation> findByStatusAndEndTimeLessThanEqual(
+            ReservationStatus status, LocalDateTime time);
 
     List<Reservation> findByResourceIdAndStatusInAndEndTimeAfterAndStartTimeBeforeOrderByStartTimeAsc(
-            Long resourceId, Collection<ReservationStatus> statuses, LocalDateTime from, LocalDateTime to);
+            Long resourceId, Collection<ReservationStatus> statuses,
+            LocalDateTime from, LocalDateTime to);
+
+    List<Reservation> findByResourceIdAndStatusInAndStartTimeAfter(
+            Long resourceId,
+            Collection<ReservationStatus> statuses,
+            LocalDateTime time);
 }
